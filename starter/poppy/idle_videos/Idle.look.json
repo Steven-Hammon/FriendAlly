@@ -1,0 +1,26 @@
+{
+ "zone": {
+  "left": 0.28,
+  "right": 0.92,
+  "top": 0.63,
+  "bottom": 0.85
+ },
+ "auto_color": true,
+ "brightness": 0,
+ "contrast": 0.8,
+ "saturation": 0.8,
+ "sharpen": 2,
+ "opacity": 1,
+ "area": "custom",
+ "size_x": 0.6,
+ "size_y": 0.14,
+ "falloff_x": 0.12,
+ "falloff_y": 0.1,
+ "offset_x": 0,
+ "offset_y": 0,
+ "roundness": 0.8,
+ "mouth_size": 0.4,
+ "mouth_dx": 0,
+ "mouth_dy": 0,
+ "keep_in_face": true
+}

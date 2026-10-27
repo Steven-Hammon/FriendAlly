@@ -1,0 +1,190 @@
+:root {
+  --bg: #f4efe9;
+  --bg2: #e9e1d8;
+  --ink: #2b2522;
+  --muted: #8a7f78;
+  --card: #fffaf5;
+  --line: #ddd2c7;
+  --accent: #d9825b;
+  --glow: rgba(255, 244, 230, 0.0);
+  color-scheme: light dark;
+}
+/* Dark: chosen in Settings > App (class "dark" / "light" on <html>), else following Windows */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --bg: #1b1917;
+    --bg2: #24211e;
+    --ink: #efe7df;
+    --muted: #9c928a;
+    --card: #2a2623;
+    --line: #3b3531;
+    --accent: #e7996f;
+    color-scheme: dark;
+  }
+}
+:root.dark {
+    --bg: #1b1917;
+    --bg2: #24211e;
+    --ink: #efe7df;
+    --muted: #9c928a;
+    --card: #2a2623;
+    --line: #3b3531;
+    --accent: #e7996f;
+    color-scheme: dark;
+}
+:root.light { color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: radial-gradient(ellipse at 50% 30%, var(--bg) 0%, var(--bg2) 100%);
+  color: var(--ink);
+  font: 15px/1.4 "Segoe UI", system-ui, sans-serif;
+  display: flex; flex-direction: column; overflow: hidden;
+  user-select: none;
+}
+#glow {
+  position: fixed; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 42%, var(--glow) 0%, transparent 60%);
+  transition: background 2.5s ease;
+}
+
+header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px 4px; position: relative; z-index: 1;
+}
+#name { font-weight: 600; font-size: 18px; letter-spacing: .2px; color: var(--ink); text-decoration: none; }
+#name::after { content: " ▾"; font-size: 12px; color: var(--muted); }
+#status { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; }
+#status .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); transition: background .3s; }
+body[data-state="LISTENING"] #status .dot { background: #4caf7a; box-shadow: 0 0 8px #4caf7a; }
+body[data-state="THINKING"] #status .dot { background: #e0b04b; animation: pulse 1s infinite; }
+body[data-state="SPEAKING"] #status .dot { background: var(--accent); }
+body[data-state="SLEEPING"] #status .dot { background: #6d7fb3; }
+@keyframes pulse { 50% { opacity: .35; } }
+
+main { flex: 1; display: flex; flex-direction: column; align-items: center; min-height: 0; position: relative; z-index: 1; }
+#stage { flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 8px 16px; }
+#avatar-wrap { position: relative; height: 100%; max-height: 560px; display: flex; align-items: center; }
+.avatar-layer {
+  max-height: 100%; max-width: min(88vw, 420px); object-fit: contain;
+  border-radius: 22px; background: var(--card);
+  box-shadow: 0 18px 40px rgba(0,0,0,.18), 0 2px 6px rgba(0,0,0,.08);
+  transform-origin: 50% 92%; will-change: transform, filter;
+}
+.avatar-layer[hidden] { display: none; }
+#zzz { position: absolute; top: 6%; right: 4%; font-weight: 700; color: #7b8cc0; opacity: 0; transition: opacity 1s; pointer-events: none; }
+body[data-state="SLEEPING"] #zzz { opacity: 1; }
+#zzz span { display: inline-block; font-size: 18px; animation: zz 3.6s infinite ease-in-out; opacity: 0; }
+#zzz span:nth-child(2) { animation-delay: 1.2s; font-size: 22px; }
+#zzz span:nth-child(3) { animation-delay: 2.4s; font-size: 27px; }
+@keyframes zz { 0% { transform: translate(0, 10px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(14px, -30px); opacity: 0; } }
+
+#captions { width: 100%; max-width: 520px; min-height: 64px; padding: 4px 18px 8px; text-align: center; }
+#cap-user { color: var(--muted); font-size: 13px; min-height: 18px; font-style: italic; }
+#cap-friend { font-size: 16px; min-height: 22px; }
+
+footer { display: flex; gap: 8px; align-items: center; padding: 8px 12px 12px; position: relative; z-index: 1; }
+footer button, footer a {
+  border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  width: 38px; height: 38px; border-radius: 50%; font-size: 17px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; text-decoration: none; flex: none;
+}
+footer button.off { opacity: .45; text-decoration: line-through; }
+#type-form { flex: 1; }
+#type-input {
+  width: 100%; height: 38px; border-radius: 19px; border: 1px solid var(--line); display: block;
+  background: var(--card); color: var(--ink); padding: 9px 14px; font: inherit; outline: none;
+  resize: none; overflow: hidden; line-height: 20px; white-space: nowrap;
+}
+#type-input:focus { border-color: var(--accent); }
+
+#brain {
+  position: fixed; left: 10px; top: 46px; z-index: 2; width: min(300px, calc(100vw - 20px));
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 12px; font-size: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.15); user-select: text;
+}
+#brain div { margin: 2px 0; }
+#brain b { color: var(--muted); font-weight: 600; margin-right: 4px; }
+#b-log { max-height: 160px; overflow: auto; color: var(--muted); border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; }
+
+/* Full screen: the conversation is on the left (and the captions below), so the brain panel sits on the right */
+body.full #brain { left: auto; right: 12px; top: 56px; z-index: 6; }
+
+/* A window full screen has no title bar: FriendAlly's own small minimise / window / close icons at the top right,
+   dim until the mouse is on them; the name and status move down below them */
+#winbar { position: fixed; top: 0; right: 0; height: 30px; z-index: 30; display: flex; align-items: stretch; }
+#winbar[hidden] { display: none; }
+#winbar button { width: 42px; border: 0; background: none; color: rgba(242, 236, 230, .35); font: inherit;
+                 font-size: 15px; line-height: 1; cursor: pointer; transition: color .15s, background .15s; }
+#winbar button:hover { color: #f2ece6; background: rgba(255, 255, 255, .12); }
+#winbar #win-close:hover { background: #c42b1c; color: #fff; }
+body.winicons header { padding-top: 32px; }
+body.full.winicons #brain { top: 86px; }
+
+#wake { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.35); }
+#wake[hidden], #brain[hidden] { display: none; }
+#wake-btn { font: inherit; font-size: 17px; padding: 14px 26px; border-radius: 28px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+
+/* V2 layer 2: talking frames drawn over the idle video, dissolving in/out over ~200 ms */
+#talk-layer { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .2s linear; pointer-events: none;
+  border-radius: 22px; transform-origin: 50% 92%; will-change: transform, opacity; }
+
+/* Emotion clips: played over the idle video while the user talks (and a sleeping clip), crossfading */
+.clip-layer { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none;
+  transition: opacity var(--clip-fade, 150ms) linear; }
+
+#no-friend { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 30;
+  background: var(--bg, #f6f1ea); }
+#no-friend[hidden] { display: none; }
+#no-friend .nf-box { text-align: center; max-width: 320px; padding: 20px; }
+#no-friend h2 { margin: 0 0 8px; }
+#no-friend p { color: var(--muted, #777); line-height: 1.45; }
+#no-friend .nf-go { display: inline-block; margin-top: 10px; padding: 10px 18px; border-radius: 12px;
+  background: var(--accent, #d9825b); color: #fff; text-decoration: none; font-weight: 600; }
+
+#closing { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 40;
+  background: var(--bg); }
+#closing[hidden] { display: none; }
+#closing .nf-box { text-align: center; max-width: 320px; padding: 20px; }
+#closing h2 { margin: 0 0 8px; }
+#closing p { color: var(--muted); line-height: 1.45; }
+#closing #close-now { margin-top: 14px; padding: 8px 16px; border-radius: 12px; border: 1px solid var(--muted);
+  background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+#btn-close.armed { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* Full screen (Settings > App): the video as big as the window, held still; controls fade when the mouse rests */
+body.full { background: #000; }
+body.full #glow { display: none; }
+body.full header, body.full footer { position: fixed; left: 0; right: 0; z-index: 5; transition: opacity .5s; }
+body.full header { top: 0; background: linear-gradient(rgba(0,0,0,.55), transparent); }
+body.full footer { bottom: 0; background: linear-gradient(transparent, rgba(0,0,0,.6)); padding-top: 24px; }
+body.full header #name, body.full #status { color: #f2ece6; }
+body.full.ui-hidden header, body.full.ui-hidden footer { opacity: 0; pointer-events: none; }
+body.full.ui-hidden { cursor: none; }
+body.full main { position: fixed; inset: 0; }
+body.full #stage { padding: 0; }
+body.full #avatar-wrap { height: 100%; max-height: none; }
+body.full .avatar-layer, body.full #talk-layer { max-width: 100vw; max-height: 100vh; border-radius: 0;
+  box-shadow: none; background: transparent; }
+body.full #captions { position: fixed; left: 50%; transform: translateX(-50%); bottom: 72px; z-index: 4;
+  max-width: min(720px, 92vw); text-shadow: 0 1px 3px #000, 0 0 12px rgba(0,0,0,.8); }
+body.full #cap-friend { color: #fff; font-size: 20px; }
+body.full #cap-user { color: #d8d0c8; font-size: 15px; }
+body.full.ui-hidden #captions { bottom: 24px; }
+
+/* Full screen with room beside the video (body.side): captions and a taller typing box on the left, all the
+   buttons bottom right. --side-w is set from the free space (app.js layoutSide). */
+body.full.side footer { left: auto; right: 0; width: auto; background: none; padding: 0 20px 20px; }
+body.full.side #btn-mic { order: 1; }
+body.full.side #btn-brain { order: 2; }
+body.full.side #btn-settings { order: 3; }
+body.full.side #btn-close { order: 4; }
+body.full.side #type-form { position: fixed; left: 24px; bottom: 24px; width: var(--side-w); flex: none; }
+body.full.side #type-input { height: 150px; border-radius: 16px; white-space: pre-wrap; overflow-y: auto;
+  padding: 12px 14px; font-size: 16px; line-height: 1.4; background: rgba(30, 27, 25, .82); color: #f2ece6;
+  border-color: rgba(255,255,255,.18); }
+body.full.side #captions { left: 24px; bottom: 192px; transform: none; width: var(--side-w); max-width: none;
+  text-align: left; }
+body.full.side.ui-hidden #captions { bottom: 192px; }
+body.full.side #cap-friend { font-size: 22px; line-height: 1.35; }
+body.full.side #cap-user { font-size: 16px; margin-bottom: 6px; }

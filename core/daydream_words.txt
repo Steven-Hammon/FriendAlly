@@ -1,0 +1,384 @@
+# Words for daydreaming (Settings > Brain > Daydreaming): two are picked at random each time.
+# One word or short phrase per line; lines starting with # are ignored. Add or remove words as you like.
+acorn
+adventure
+airport
+alarm clock
+alien
+anchor
+apple pie
+aquarium
+astronaut
+attic
+autumn
+avocado
+backpack
+bakery
+balloon
+bamboo
+banana
+band
+barbecue
+barn
+basketball
+bath
+beach
+beard
+bedtime story
+beehive
+bicycle
+binoculars
+birthday
+blanket fort
+blizzard
+boat
+bonfire
+bookshop
+boots
+bridge
+bubble bath
+bucket list
+buffet
+butterfly
+cabin
+cactus
+cake
+calendar
+camel
+camera
+campfire
+camping
+canal
+candle
+canoe
+carnival
+carousel
+castle
+cat
+cave
+cello
+chalk
+cheese
+chess
+chocolate
+choir
+circus
+city lights
+cliff
+clock tower
+cloud
+coconut
+coffee
+comet
+compass
+concert
+cookbook
+cooking
+coral reef
+costume
+cottage
+cowboy
+crab
+crayon
+cricket
+crossword
+crown
+cupcake
+curry
+daisy
+dancing
+desert
+detective
+diary
+dinosaur
+diving
+doctor
+dolphin
+donut
+dragon
+drawing
+dream
+drum
+duck
+dumpling
+eagle
+earthquake
+echo
+elephant
+elevator
+emoji
+engine
+envelope
+eraser
+experiment
+fairground
+farm
+feather
+ferry
+festival
+fire truck
+fireflies
+fireworks
+fishing
+flamingo
+flashlight
+flute
+fog
+football
+forest
+fossil
+fountain
+fox
+fridge magnet
+frog
+full moon
+garden
+garlic
+ghost story
+giant
+gingerbread
+giraffe
+glacier
+glasses
+globe
+gloves
+goldfish
+golf
+gondola
+gorilla
+grandparents
+grapes
+guitar
+hailstorm
+haircut
+hammock
+hamster
+harbour
+harvest
+hat
+hedgehog
+helicopter
+hide and seek
+hiking
+hippo
+holiday
+honey
+horse
+hot air balloon
+hot chocolate
+hotel
+houseplant
+hula hoop
+ice cream
+iceberg
+igloo
+island
+jam
+jazz
+jellyfish
+jigsaw puzzle
+jogging
+juggling
+jungle
+kangaroo
+kayak
+kettle
+key
+kindness
+kite
+kitten
+knitting
+koala
+ladder
+ladybug
+lake
+lantern
+laundry
+lemonade
+library
+lighthouse
+lightning
+lion
+lizard
+llama
+lullaby
+lunchbox
+magic trick
+magnet
+mailbox
+map
+marathon
+market
+marshmallow
+mask
+meadow
+melody
+mermaid
+meteor
+microscope
+milkshake
+mirror
+mittens
+monkey
+moon
+moss
+motorbike
+mountain
+mud
+museum
+mushroom
+music box
+neighbour
+nest
+newspaper
+night sky
+noodles
+northern lights
+notebook
+ocean
+octopus
+orange
+orchestra
+origami
+otter
+owl
+paddle boat
+paint
+pancake
+panda
+paper plane
+parade
+park
+parrot
+party
+passport
+pasta
+peacock
+penguin
+pepper
+piano
+picnic
+pie
+pillow
+pilot
+pineapple
+pirate
+pizza
+planet
+playground
+pond
+popcorn
+postcard
+potato
+pottery
+puddle
+pumpkin
+puppet
+puppy
+quilt
+rabbit
+raccoon
+race car
+radio
+rain
+rainbow
+recipe
+reindeer
+river
+road trip
+robot
+rocket
+roller coaster
+roof
+rose
+rowing
+sailing
+sandcastle
+sandwich
+scarecrow
+scarf
+school
+science fair
+scooter
+seagull
+seashell
+secret
+seesaw
+shadow
+shark
+sheep
+shooting star
+singing
+skateboard
+skiing
+sledding
+sleepover
+slippers
+snail
+snorkel
+snowman
+soap bubbles
+soup
+spaceship
+spider web
+spring
+squirrel
+stars
+storm
+strawberry
+street food
+submarine
+summer
+sunflower
+sunrise
+sunset
+surfing
+sushi
+swan
+sweater
+swimming
+swing
+table tennis
+taco
+tea party
+teddy bear
+telescope
+tent
+thunder
+tiger
+time machine
+toast
+tomato
+tortoise
+tractor
+train
+treasure
+treehouse
+trophy
+tulip
+tunnel
+turtle
+umbrella
+unicorn
+vacation
+valley
+vegetable garden
+violin
+volcano
+waffle
+walrus
+waterfall
+watermelon
+waves
+whale
+wheelbarrow
+whistle
+wind chime
+windmill
+winter
+wizard
+wolf
+yoga
+yo-yo
+zebra
+zoo

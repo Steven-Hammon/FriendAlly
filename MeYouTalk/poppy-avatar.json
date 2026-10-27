@@ -1,0 +1,39 @@
+{
+  "reference_size": 512,
+  "mouth_crop": [
+    136,
+    100,
+    256,
+    256
+  ],
+  "mask_center": [
+    263,
+    223
+  ],
+  "mask_radii": [
+    94,
+    88
+  ],
+  "feather_pixels": 13,
+  "reference_to_first_frame": [
+    [
+      0.3777744917183115,
+      0.01001761698405667,
+      141.9898743962404
+    ],
+    [
+      -0.01001761698405667,
+      0.3777744917183115,
+      293.02577343424275
+    ]
+  ],
+  "tracking_roi": [
+    223,
+    314,
+    57,
+    28
+  ],
+  "tracking_search_pixels": 20,
+  "notes": "Poppy-specific calibration. Nose template tracks translation in this nearly frontal idle; strong rotation requires a different tracker. Other avatars require new calibration; generic face detection is future setup work.",
+  "video_sha256": "e36988b59194960a95c1bb391b757017f082044ef637bfd34dbfe0334e6d68ae"
+}

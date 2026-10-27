@@ -1,0 +1,41 @@
+# installed by setup.bat (per computer)
+.python/
+.venv/
+.venv-*/
+avatar_studio/MuseTalk/
+models/
+__pycache__/
+
+# the user's own: settings, friends, memories, logs (never in the repo; config.default.yaml is the shipped one)
+config.yaml
+characters/
+removed_friends/
+backups/
+imports/
+runtime/
+cache/
+*.log
+
+# development leftovers
+runtime_test/
+tts_bakeoff/
+Videos/
+starter/*.zip
+
+# MeYouTalk ships inside FriendAlly; its downloads don't (setup and the mouth-pack maker fetch them)
+MeYouTalk/models/
+MeYouTalk/image_creator/models/
+MeYouTalk/tools/
+MeYouTalk/outputs/
+MeYouTalk-*/
+
+# error reports saved for debugging
+ErrorData/
+
+# finished downloads that setup uses instead of the internet (local, not for the repo)
+downloads/
+
+# the owner's own working folders (not for the repo)
+/GitData/
+/Sue/
+.claude/

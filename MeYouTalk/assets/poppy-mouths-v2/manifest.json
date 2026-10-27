@@ -1,0 +1,51 @@
+{
+  "schema_version": 2,
+  "avatar": "Poppy",
+  "pose_profile": "expanded13",
+  "base_library": "../poppy-mouths",
+  "generator": "built-in image_gen",
+  "new_shapes": [
+    {
+      "id": "neutral",
+      "prompt": "Use case: precise-object-edit / identity-preserve. Asset: one reusable lip-sync pose. Image 1 is the EDIT TARGET: edit this exact Poppy image, not a new character. Preserve square full-frame composition, fixed head/camera, blue eyes and gaze, nose, freckles, cheeks, orange hair, fur, skin texture and warm light including bright diagonal sun patch. Change ONLY lips and interior mouth at the original mouth center; leave chin silhouette and all other features fixed. Requested pose: RELAXED SLIGHTLY OPEN speaking mouth, neutral corners and almost closed jaw. A shallow, small horizontal opening, about one quarter the height of a normal EH speaking opening. Lips relaxed, not stretched into EE or a smile. Mostly softly shadowed inner mouth, only a tiny upper tooth hint if needed, no big white tooth band. This is a subtle resting-speaking pose for short consonants and soft IH, clearly open but much less open than EH. Natural anatomy consistent with this cute stylized 3D character. Output one opaque square full-frame image, ideally 512x512. No labels, grid, border or watermark. Do not move head, nose, eyes or mouth center; no tongue protrusion.",
+      "file": "neutral.png",
+      "dimensions": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "sz",
+      "prompt": "Use case: precise-object-edit / identity-preserve. Image1 is the exact EDIT TARGET Poppy. Create one full-frame square static lip-sync mouth pose, opaque same background. Preserve head/camera, eyes and gaze, nose, freckles, cheeks, hair/fur, chin silhouette, original mouth center, surface texture, warm lighting and diagonal bright sun patch. Change ONLY lips and mouth interior. Requested pose: S/Z, a subtle NARROW speaking mouth with neutral relaxed corners, jaw nearly closed and teeth close together. Lips part just enough to show a thin coherent glimpse of upper and lower front teeth with a tiny dark gap; width close to the original resting lips, no wide grin, no horizontal stretch, no smile. Much subtler and less teeth exposure than an exaggerated EE pose. Tongue stays behind the teeth, invisible. Natural small rounded teeth consistent with this cute stylized 3D character, no large dentures. Fixed mouth center, no facial expression change, no head movement or reframing. Ideally512x512; no text/labels, grid, border or watermark.",
+      "file": "sz.png",
+      "dimensions": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "th",
+      "prompt": "Use case: precise-object-edit / identity-preserve. Image1 is exact EDIT TARGET Poppy. Edit ONLY the lips/mouth interior for a single full-frame held pronunciation pose. Requested pose: TH as in 'think' and 'this'. Lips gently parted, jaw almost closed, neutral corners. The small natural pink tongue tip rests just between upper and lower front incisors at the front of the mouth, barely visible, no farther forward than the inner lip edges. Show only a tiny coherent hint of upper front teeth. Tongue must be clearly in front of the teeth, unlike an L pose with tongue raised behind them. Keep tongue subtle, no sticking tongue out playfully and no exaggerated licking expression. Mouth narrower and much less open than EH. Preserve exact camera/head position, mouth center, nose, eyes/gaze/blue irises, freckles, cheeks, orange hair, neck fur, chin silhouette, skin texture, warm light including the bright diagonal sun patch. No new emotion, no smile, no head movement, no reframing. Natural cute stylized 3D anatomy. One opaque square image ideally512x512, same background. No labels, grid, text, border or watermark.",
+      "file": "th.png",
+      "dimensions": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "sh",
+      "prompt": "Use case: precise-object-edit / identity-preserve. Image1 is the exact EDIT TARGET Poppy. Create one full-frame square static lip-sync mouth pose by editing ONLY lips and mouth interior. Requested pose: SH/CH as in 'she' and 'choose': jaw nearly closed, lips softly protruded and rounded forward with a small vertically oval slit. The slit should be wider/flatter than tight OO yet less open and less tall than OH. Show a subtle narrow glimpse of small upper incisors behind lips, no broad teeth band, no smile and no wide grin. Lower lip relaxed. This is a gentle 'sh' preparation shape, not an open O, not a kiss and not a pout. Tongue remains inside and mostly hidden. Keep mouth center exactly fixed. Preserve head/camera, eye positions/gaze, blue irises, nose, freckles, cheeks, hair/fur, chin silhouette, texture, warm light and distinctive bright diagonal sun patch. No head motion, reframing, new emotion, or redesign. Same opaque background, one square full-frame image ideally512x512, no labels, text, border, contact sheet or watermark.",
+      "file": "sh.png",
+      "dimensions": [
+        1254,
+        1254
+      ]
+    }
+  ],
+  "notes": [
+    "Four independently generated edits of original rest.png; original nine PNGs copied unchanged.",
+    "Runtime resizes to reference coordinates and applies existing oval mask.",
+    "Extra images change image selection only; no new timing model, forced neutral transitions or timing edits."
+  ],
+  "source_image": "C:/MuseTalk2/assets/poppy-mouths/rest.png"
+}

@@ -1,0 +1,156 @@
+# FriendAlly's default settings. Don't edit this file: your own settings are in config.yaml (made from
+# this one on the first start, and changed by Settings). New options added here in later versions
+# show up in your config.yaml by themselves.
+server:
+  host: 127.0.0.1
+  port: 8765
+  open_window: true
+  hide_console: true
+character:
+  name: Friend
+  identity_file: identity.md
+conversation:
+  silence_endpoint_ms: 1000
+  min_speech_ms: 250
+  maximum_sentences: 4
+  max_reply_tokens: 150
+  recent_turns: 80
+  leave_lines: 6
+  greet_on_start: true
+  sleep_after_seconds: 60
+llm:
+  backend: ollama
+  host: http://localhost:11434
+  model: qwen3.5:4b
+  temperature: 0.8
+  think: false
+  num_ctx: 4096
+stt:
+  backend: phonon
+  model: frozenlab/qwen3-asr:0.6b
+  device: cuda
+  partial_interval_ms: 500
+tts:
+  backend: kokoro
+  voice: af_heart
+  speed: 1
+  qwen:
+    model: Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign
+    voice_description: A cute 14-year-old girl.
+    clone_temperature: 0.9
+    clone_emotion: true
+    chunk_size: 8
+    temperature: 0.7
+vad:
+  threshold: 0.5
+subconscious:
+  model: qwen3.5:4b
+  update_interval_ms: 500
+sleep:
+  model: qwen3.5:4b
+  review_hours: 4
+  review_batch: 10
+fillers:
+- Hmm...
+- Mmm...
+- Um...
+- Uh...
+- Ah...
+- Oh...
+- Hmm, okay...
+emotion:
+  default: neutral
+  available:
+  - neutral
+  - happy
+  - amused
+  - affectionate
+  - curious
+  - excited
+  - hopeful
+  - proud
+  - embarrassed
+  - confused
+  - worried
+  - afraid
+  - sad
+  - lonely
+  - hurt
+  - jealous
+  - betrayed
+  - irritated
+  - angry
+  - furious
+  - resentful
+  - hateful
+  intensity:
+  - slightly
+  - moderately
+  - intensely
+daydream:
+  enabled: true
+  chance: 0.1
+  bar: 6
+memory:
+  update_about_you: true
+  duplicate_similarity: 0.8
+  candidate_count: 3
+  recall_confidence_threshold: 0.75
+  max_recalled_memories: 2
+  newer_bonus: 0.08
+  categories:
+    person:
+      max_memories: 300
+    place:
+      max_memories: 150
+    event:
+      max_memories: 300
+    concept:
+      max_memories: 250
+    process:
+      max_memories: 150
+    object:
+      max_memories: 150
+  search:
+    smart: true
+    keywords: 4
+    user_words: 100
+    by_meaning: 4
+    min_similarity: 0.35
+debug:
+  trace: true
+filler_timing:
+  gap_min_ms: 1000
+  gap_max_ms: 1500
+kokoro_fillers:
+- Um...
+- Uhm...
+- Ah...
+- Oh...
+- Ooh...
+- '[Mm](/ˈəm/)...'
+avatar:
+  idle_width: 288
+  idle_height: 512
+  idle_frames: 97
+lipsync:
+  enabled: true
+  engine: musetalk
+  meyoutalk:
+    root: ''
+    quality: standard
+    offset_ms: 0
+  port: 8766
+  decoder: fast
+  batch: 16
+  offset_ms: -300
+  fps: 0
+  advanced:
+    upscale: lanczos
+    jpeg_quality: 95
+    smooth_position: 20
+    smooth_size: 20
+recall:
+  model: ''
+  embed_model: embeddinggemma:300m
+  embed_device: cpu

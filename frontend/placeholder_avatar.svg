@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520" width="400" height="520">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7ede3"/>
+      <stop offset="1" stop-color="#e8d9ca"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="520" fill="url(#bg)"/>
+  <circle cx="200" cy="205" r="92" fill="#d9a88b"/>
+  <path d="M60 520c0-95 63-165 140-165s140 70 140 165z" fill="#c98e70"/>
+  <circle cx="167" cy="200" r="9" fill="#5b3b2c"/>
+  <circle cx="233" cy="200" r="9" fill="#5b3b2c"/>
+  <path d="M168 240q32 26 64 0" stroke="#5b3b2c" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <text x="200" y="500" font-family="Segoe UI, sans-serif" font-size="22" fill="#7a6456" text-anchor="middle">upload a photo in Settings</text>
+</svg>

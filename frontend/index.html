@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FriendAlly</title>
+<link rel="stylesheet" href="/static/style.css">
+<script>try { const t = localStorage.getItem('fa-theme'); if (t) document.documentElement.classList.add(t); } catch (e) {}</script>
+</head>
+<body>
+<div id="glow"></div>
+
+<div id="winbar" hidden>
+  <button id="win-min" title="Minimise">&#x2014;</button>
+  <button id="win-full" title="Window / full screen (or double-click your friend)">&#x2750;</button>
+  <button id="win-close" title="Close FriendAlly (saves what you talked about first)">&#x2715;</button>
+</div>
+<header>
+  <a id="name" href="/settings#friends" title="Switch friend">…</a>
+  <div id="status"><span class="dot"></span><span id="status-text">waking up</span></div>
+</header>
+
+<main>
+  <div id="stage">
+    <div id="avatar-wrap">
+      <img id="avatar" class="avatar-layer" src="/avatar" alt="avatar" draggable="false">
+      <video id="idle-video" class="avatar-layer" muted loop playsinline preload="auto" hidden></video>
+      <video id="clip-a" class="avatar-layer clip-layer" muted loop playsinline></video>
+      <video id="clip-b" class="avatar-layer clip-layer" muted loop playsinline></video>
+      <canvas id="talk-layer"></canvas>
+      <div id="zzz"><span>z</span><span>z</span><span>z</span></div>
+    </div>
+  </div>
+  <div id="captions">
+    <div id="cap-user"></div>
+    <div id="cap-friend"></div>
+  </div>
+</main>
+
+<footer>
+  <button id="btn-mic" title="Mute / unmute microphone">🎙</button>
+  <form id="type-form"><textarea id="type-input" rows="1" placeholder="…or type here" autocomplete="off"></textarea></form>
+  <button id="btn-brain" title="Show what's going on inside">🧠</button>
+  <a id="btn-settings" href="/settings" title="Settings">⚙</a>
+  <button id="btn-close" title="Close FriendAlly (saves what you talked about first)">⏻</button>
+</footer>
+<div id="closing" hidden><div class="nf-box"><h2>Shutting down FriendAlly…</h2>
+  <p>Saving what you talked about. This window closes by itself in a moment.</p>
+  <button type="button" id="close-now">Close without saving</button></div></div>
+
+<aside id="brain" hidden>
+  <div><b>emotion</b> <span id="b-emotion">–</span></div>
+  <div><b>memory category</b> <span id="b-category">–</span></div>
+  <div><b>recalled</b> <span id="b-recalled">–</span></div>
+  <div><b>subconscious</b> <span id="b-ms">–</span></div>
+  <div id="b-log"></div>
+</aside>
+
+<div id="no-friend" hidden><div class="nf-box"><h2>No friend here yet</h2>
+  <p>Add one in Settings: the starter friend, a friend someone shared with you, or your own.</p>
+  <a href="/settings" class="nf-go">Open Settings</a></div></div>
+<div id="wake" hidden><button id="wake-btn">Click anywhere to wake me up</button></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings</title>
+<link rel="stylesheet" href="/static/settings.css">
+<script>try { const t = localStorage.getItem('fa-theme'); if (t) document.documentElement.classList.add(t); } catch (e) {}</script>
+</head>
+<body>
+<header>
+  <a href="/" class="back">← Back</a>
+  <h1>Settings <small id="version"></small></h1>
+  <span id="lips-state" class="lips-state" title="Lip-sync status"></span>
+  <button id="save" class="primary">Save</button>
+</header>
+
+<form id="f" onsubmit="return false">
+  <section id="app">
+    <h2>App</h2>
+    <label class="check"><input type="checkbox" id="pref-full"> Full screen: the video as big as the window and held
+      still; the buttons fade out until you move the mouse</label>
+    <label class="check"><input type="checkbox" id="pref-dark"> Dark mode</label>
+    <label class="check"><input type="checkbox" id="pref-background"> Allow Background Running: your friend keeps
+      listening and talking while FriendAlly is minimised or behind a movie, YouTube or a game</label>
+    <p class="hint">Off: when FriendAlly's window is hidden your friend hears nothing. On: use headphones, or your
+      friend hears the movie or game too.</p>
+    <label class="check"><input type="checkbox" id="pref-video-cpu"> Play the videos on the processor (saves graphics
+      memory; untick if the videos stutter). Used the next time FriendAlly starts.</label>
+    <p class="hint">FriendAlly opens this way next time too. Double-click your friend (or press F11) to switch between
+      full screen and a window.</p>
+    <label class="check"><input type="checkbox" id="hide-console"> Hide the console window (CMD) while
+      FriendAlly's window is open</label>
+    <p class="hint" id="console-hint">The black window with FriendAlly's messages. It shows while FriendAlly starts,
+      then hides once this window is open. Untick to keep it on screen.</p>
+  </section>
+
+  <section id="friends">
+    <h2 class="with-help">Friends <button type="button" id="help-btn" title="What FriendAlly can do, and how to add friends">Help</button></h2>
+    <div id="friend-list"></div>
+    <div class="new-friend">
+      <input id="new-friend-name" placeholder="New friend's name" maxlength="40">
+      <button type="button" id="new-friend">+ New friend</button>
+    </div>
+    <div class="imports-box">
+      <h3 class="sub">Import a friend</h3>
+      <p class="hint">Copy a shared friend file (.zip) into the imports folder, then choose it here and press Import.</p>
+      <div class="import-row">
+        <select id="imports-select"></select>
+        <button type="button" id="imports-go" class="primary">Import</button>
+        <button type="button" id="imports-refresh" title="Look in the folder again">↻</button>
+      </div>
+      <div class="idle-buttons">
+        <button type="button" id="imports-open">Open the imports folder</button>
+        <label class="button-like">Or choose a file…<input type="file" id="import-friend" accept=".zip" hidden></label>
+      </div>
+    </div>
+    <p class="hint">Each friend has their own face, personality, voice, mood and memories. Switching never deletes
+      anyone. Export makes one file, to share a friend or keep a backup. Remove takes them off this list and keeps them
+      as a file in the removed_friends folder: delete that file and they, and everything they remember, are gone for
+      good.</p>
+  </section>
+
+  <section>
+    <h2 id="char-title">Character</h2>
+    <div class="avatar-row">
+      <img id="avatar-preview" src="/avatar" alt="">
+      <div>
+        <label>Avatar image <input type="file" id="avatar-file" accept="image/*"></label>
+        <p class="hint">PNG or JPG. A portrait with the face near the middle works best.</p>
+      </div>
+    </div>
+    <label>Name <input data-k="character.name"></label>
+    <label>Identity <textarea id="identity" rows="8"></textarea></label>
+    <p class="hint">Who they are, as their role: Name, Gender, Age, Role, Description, Preferences, Relationship
+      to the user, one line each (more lines are fine). Changing this changes the character.</p>
+    <h3 class="sub">About the User</h3>
+    <p class="hint">A short profile of you (Name, Gender, Age, Role, Description, Preferences, Relationship: one line
+      each). Your friend always knows it and keeps it up to date as you talk. It's private, like memories: it's kept
+      only with this friend and goes with them in an export with memories.</p>
+    <textarea id="about-you" rows="7" placeholder="(empty: your friend writes it as they get to know you)"></textarea>
+    <label class="check"><input type="checkbox" id="about-you-auto"> Let <span class="about-name">them</span> update
+      this when something lasting about you comes up</label>
+    <div class="idle-buttons"><button type="button" id="about-you-save">Save About the User</button>
+      <span class="hint" id="about-you-state"></span></div>
+    <div id="idle-box">
+      <label>Idle video (the photo comes alive: breathing, blinking, a little sway)</label>
+      <video id="idle-preview" muted loop playsinline autoplay hidden></video>
+      <p id="idle-none" class="hint">No idle video in use; the photo is shown.</p>
+      <label>Idle video in use <select id="idle-select"></select></label>
+      <details id="video-library">
+        <summary>Your videos (names, what each is used for, rename)</summary>
+        <div id="video-rows"></div>
+      </details>
+      <label>Add your own video (.mp4, ideally the same size as the photo; it loops)
+        <input type="file" id="idle-upload" accept="video/mp4"></label>
+      <p class="hint" id="idle-lips"></p>
+      <h3 class="sub">Make one from the photo</h3>
+      <label>What the idle video should show <textarea id="idle-prompt" rows="3"></textarea></label>
+      <details id="idle-advanced">
+        <summary>Video settings</summary>
+        <label>Avoid (negative prompt, used when CFG &gt; 1) <textarea id="idle-negative" rows="2"></textarea></label>
+        <div class="grid">
+          <label>Width (px) <input type="number" id="idle-width" step="32" min="256" max="768"></label>
+          <label>Height (px) <input type="number" id="idle-height" step="32" min="256" max="1280"></label>
+          <label>Length (seconds) <input type="number" id="idle-seconds" step="0.5" min="2" max="10"></label>
+          <label>Steps <input type="number" id="idle-steps" min="4" max="60"></label>
+          <label>CFG (prompt strength, 1 = off) <input type="number" id="idle-cfg" step="0.5" min="1" max="8"></label>
+          <label>Seed (blank = random) <input type="text" id="idle-seed" placeholder="random"></label>
+        </div>
+        <div class="idle-buttons">
+          <button type="button" id="idle-last-seed" hidden>Use last seed</button>
+          <button type="button" id="idle-defaults">Reset to defaults</button>
+        </div>
+        <p class="hint">More steps / CFG = more natural movement and blinking, but slower. Same seed + same settings
+          = the same video, so you can tweak one thing at a time. Width and height snap to multiples of 32.</p>
+      </details>
+      <p class="hint" id="idle-estimate"></p>
+      <div class="idle-buttons">
+        <button type="button" id="idle-make">🎬 Make idle video</button>
+        <button type="button" id="idle-keep" class="primary" hidden>✓ Keep this one</button>
+      </div>
+      <div id="idle-progress" hidden><div id="idle-bar"></div><span id="idle-stage"></span></div>
+      <p class="hint">Takes 1–3 minutes; your friend pauses while the GPU is busy. Best with a portrait photo
+        from the hips up to the head, plain background, mouth closed. Don't like it? Press Redo. Your prompt and
+        settings are saved as you type.</p>
+    </div>
+  </section>
+
+
+  <section>
+    <h2>Voice</h2>
+    <label>Voice engine <select data-k="tts.backend" id="tts-backend">
+      <option value="qwen3-clone">Qwen3-TTS, their voice cloned + emotion: the steadiest (about 5 GB graphics memory)</option>
+      <option value="qwen3-clone-small">Qwen3-TTS, their voice cloned, small model (about 3.3 GB)</option>
+      <option value="qwen3-tts">Qwen3-TTS, voice designed for every sentence: can drift a little (about 4.6 GB)</option>
+      <option value="kokoro">Kokoro: fast and light, no emotion</option>
+      <option value="none">None: no voice, replies appear as text (frees graphics memory)</option>
+    </select></label>
+    <div id="qwen-opts">
+      <label>Describe the voice <textarea data-k="tts.qwen.voice_description" id="voice-desc" rows="2"></textarea></label>
+      <p class="hint">A few words, the tone first, then who: "Husky, mid-pitched woman in her twenties.", "Bright,
+        cute 14-year-old girl.", "Deep, gravelly old man." Describe the voice only, not moods: your friend's emotion
+        is added to every sentence as how they say it.</p>
+      <div class="design-only">
+        <label>Voice steadiness <input type="number" step="0.05" min="0.3" max="1.0" data-k="tts.qwen.temperature" data-type="number"></label>
+        <p class="hint">Every sentence is made fresh from the description. Lower = the same voice line after line,
+          but flatter (0.5-0.7). Higher = livelier, but the voice can drift between sentences.</p>
+      </div>
+    </div>
+    <div id="clone-opts">
+      <h3 class="sub">Their voice</h3>
+      <div class="voice-ref">
+        <button type="button" id="voice-ref-play" title="Play their voice">▶</button>
+        <p id="voice-ref-about" class="hint">…</p>
+      </div>
+      <p class="hint">Every sentence copies this clip, so they always sound the same. To change it: describe the
+        voice above, make a few takes, listen, and use the one you like.</p>
+      <div class="idle-buttons"><button type="button" id="voice-takes-make">Make 3 takes from the description</button>
+        <span class="hint" id="voice-takes-state"></span></div>
+      <div id="voice-takes"></div>
+      <label class="check"><input type="checkbox" data-k="tts.qwen.clone_emotion" data-type="check"> Say it with
+        emotion (their current emotion guides how each sentence is said)</label>
+      <label>Liveliness <input type="number" step="0.05" min="0.3" max="1.2" data-k="tts.qwen.clone_temperature" data-type="number"></label>
+      <p class="hint">0.9 is the usual setting. The clip keeps the voice steady, so lively is fine; go lower for a more
+        monotone style.</p>
+      <details id="voice-upload-box">
+        <summary>Advanced: use a recording instead</summary>
+        <p class="hint">5-20 seconds of one person speaking clearly, no music or other voices (e.g. to match the
+          sounds in their emotion videos). Only use voices you have the right to use: your own, or with the
+          person's permission.</p>
+        <label>Recording (wav, mp3, m4a...) <input type="file" id="voice-upload" accept="audio/*,video/mp4"></label>
+        <div id="voice-upload-after" hidden>
+          <div class="idle-buttons"><button type="button" id="voice-upload-play">▶ Play the recording</button></div>
+          <label>What is said in it (FriendAlly wrote down what it heard: check it) <textarea id="voice-upload-text" rows="3"></textarea></label>
+          <div class="idle-buttons"><button type="button" id="voice-upload-use" class="primary">Use this recording</button></div>
+        </div>
+      </details>
+    </div>
+    <div id="kokoro-opts">
+      <label>Voice <select data-k="tts.voice" id="voice"></select></label>
+      <label>Speed <input type="number" step="0.05" min="0.5" max="2" data-k="tts.speed" data-type="number"></label>
+    </div>
+    <label>Preview emotion <select id="preview-emotion"></select></label>
+    <button type="button" id="preview">▶ Preview voice</button>
+    <p class="hint">The voice engine is shared; each friend keeps their own voice. Switching the engine takes up to a minute to load.</p>
+    <div class="idle-buttons"><button type="button" class="apply-btn">Apply voice changes</button></div>
+    <label class="qwen-only">Thinking sounds (one per line) <textarea data-k="fillers" data-type="lines" rows="4"></textarea></label>
+    <label class="kokoro-only">Thinking sounds for Kokoro (one per line) <textarea data-k="kokoro_fillers" data-type="lines" rows="4"></textarea></label>
+    <p class="hint">Kokoro reads these as words, so pure hums ("Mmmm") come out wrong. Use real words, or force
+      a sound with phonemes: <code>[Mm](/ˈəm/)...</code> Use ▶ Preview voice to check.</p>
+    <div class="grid">
+      <label>Gap between thinking sounds, min (ms) <input type="number" step="50" min="0" data-k="filler_timing.gap_min_ms" data-type="number"></label>
+      <label>Gap between thinking sounds, max (ms) <input type="number" step="50" min="0" data-k="filler_timing.gap_max_ms" data-type="number"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Brain <small>(for this friend only: these go with them in an export)</small></h2>
+    <label>Conversation model <select data-k="llm.model" class="models"></select></label>
+    <p class="hint warn" id="model-thinks" hidden></p>
+    <label>Subconscious model (fast choices) <select data-k="subconscious.model" class="models"></select></label>
+    <label>Sleep model (memory making) <select data-k="sleep.model" class="models"></select></label>
+    <div class="grid">
+      <label>Max sentences <span class="tip" tabindex="0" title="The most sentences in one reply. Lower = short, snappy replies. Higher = longer answers, and a longer wait until they finish talking. 4 is a good middle.">ⓘ</span> <input type="number" min="1" max="6" data-k="conversation.maximum_sentences" data-type="number"></label>
+      <label>Max reply tokens <span class="tip" tabindex="0" title="A safety limit on how long a reply can get, counted in tokens (a token is about 3/4 of a word). Too low cuts replies off in the middle of a sentence; 150 is plenty for 4 sentences. Max sentences is the limit you'll notice.">ⓘ</span> <input type="number" min="10" max="400" data-k="conversation.max_reply_tokens" data-type="number"></label>
+      <label>Temperature <span class="tip" tabindex="0" title="How adventurous their wording is. Higher (1.0-1.2) = more creative and surprising, but more likely to make things up or wander off topic. Lower (0.3-0.6) = calmer and more predictable, but they can repeat themselves. 0.8 is a good middle.">ⓘ</span> <input type="number" step="0.05" min="0" max="2" data-k="llm.temperature" data-type="number"></label>
+      <label>Memory window (lines) <span class="tip" tabindex="0" title="How many recent lines of conversation (yours and theirs) are kept word for word. When the window is full, the oldest lines leave it and are turned into memories. Higher = more of today kept exactly as said. Lower = turned into memories sooner. 80 is a good middle.">ⓘ</span> <input type="number" min="10" max="200" data-k="conversation.recent_turns" data-type="number"></label>
+      <label>Lines leaving at once <span class="tip" tabindex="0" title="How many of the oldest lines leave the memory window together to be turned into memories. Nothing leaves until there are this many, so the memory model sees a whole exchange, not half of one. More = better understood memories, made less often. Fewer = made sooner but with less to go on. 6 is a good middle. (Closing FriendAlly still saves everything.) Prompts &gt; Memories can also show a few earlier lines, only to understand these.">ⓘ</span> <input type="number" min="1" max="40" data-k="conversation.leave_lines" data-type="number"></label>
+      <label class="check"><input type="checkbox" data-k="conversation.greet_on_start" data-type="check"> Say hello
+        when I open FriendAlly (they know where you left off)</label>
+    </div>
+    <p class="hint">Your friend replies from the last <span id="reply-lines">8</span> lines and keeps track of the
+      Current situation from the last <span id="situation-lines">60</span> (change these in Prompts, the Conversation
+      entries). Older lines live on as memories.</p>
+    <h3 class="sub">Daydreaming</h3>
+    <label class="check"><input type="checkbox" data-k="daydream.enabled" data-type="check"> Let them daydream: each
+      time the sleep timer ticks (Memory &gt; Fall asleep after) there's a chance they let their mind wander (two
+      random words + two memories) and come up with a curious question. If it's worth asking, they ask you out loud,
+      waking up if they were asleep; if not, they sleep. Only while their window is on screen and can hear you.</label>
+    <div class="grid">
+      <label>Chance each time the timer ticks (0-1) <input type="number" step="0.05" min="0" max="1" data-k="daydream.chance" data-type="number"></label>
+      <label>Worth asking from (0-10) <span class="tip" tabindex="0" title="Each daydream question is scored for sense and interest (0-10); both must reach this for your friend to ask it. Higher = fewer, better questions. At 6, about 5 in 12 are asked.">ⓘ</span>
+        <input type="number" step="1" min="0" max="10" data-k="daydream.bar" data-type="number"></label>
+    </div>
+    <p class="hint">0.1 = 1 in 10: with "Fall asleep after" at 60 seconds, about one daydream every 10 minutes of quiet.
+      Most are thrown away as not worth asking.</p>
+    <div class="idle-buttons"><button type="button" class="apply-btn">Apply brain changes</button></div>
+  </section>
+
+  <section>
+    <h2>Hearing <small>(shared by all friends)</small></h2>
+    <div class="grid">
+      <label>Speech-to-text <span class="tip" id="stt-tip" tabindex="0">ⓘ</span>
+        <select data-k="stt.backend" id="stt-backend">
+          <option value="phonon">Phonon-2: accurate, runs on the processor (recommended)</option>
+          <option value="ollama-asr">Qwen3-ASR (Ollama): a little faster, uses graphics memory</option>
+          <option value="faster-whisper">faster-whisper</option>
+          <option value="none">None: no listening, type to talk (frees graphics memory)</option>
+        </select></label>
+      <label id="stt-model-box">STT model
+        <select id="stt-model-ollama"></select>
+        <input id="stt-model-whisper" list="stt-models"></label>
+      <label>Silence that ends your turn (ms) <input type="number" step="50" data-k="conversation.silence_endpoint_ms" data-type="number"></label>
+      <label>Speech detection threshold <input type="number" step="0.05" min="0.1" max="0.95" data-k="vad.threshold" data-type="number"></label>
+    </div>
+    <p class="hint" id="stt-about"></p>
+    <div class="idle-buttons" id="phonon-get-box" hidden>
+      <button type="button" id="phonon-get">Download Phonon-2 (about 164 MB)</button>
+      <span class="hint" id="phonon-get-state"></span>
+    </div>
+    <datalist id="stt-models">
+      <option value="tiny.en"><option value="base.en"><option value="small.en"><option value="medium.en">
+      <option value="distil-large-v3"><option value="large-v3-turbo">
+    </datalist>
+    <div class="idle-buttons"><button type="button" class="apply-btn">Apply hearing changes</button></div>
+  </section>
+
+  <section>
+    <h2>Lip-sync <small>(shared by all friends)</small></h2>
+    <label>Engine <select id="lip-engine">
+      <option value="musetalk">MuseTalk (draws a mouth for any face)</option>
+      <option value="meyoutalk">MeYouTalk (a prepared mouth pack per idle video; MuseTalk for friends without one)</option>
+    </select></label>
+    <label id="lip-meyou-box">MeYouTalk quality <select id="lip-meyou-quality">
+      <option value="standard">Standard (13 mouth shapes)</option>
+      <option value="transitions">Transitions (23 shapes: in-between shapes for smoother changes, if the pack has them)</option>
+    </select></label>
+    <p class="hint" id="lip-engine-note"></p>
+    <div id="meyou-make" class="meyou-make" hidden>
+      <h4 class="look-sub" id="meyou-title">Mouth pack</h4>
+      <p class="hint">MeYouTalk draws the mouth from pictures of this friend's own mouth shapes (a mouth pack), made
+        once from the first frame of their idle video. Put the <b style="color:#c0392b">red dot</b> on the left corner
+        of the lips and the <b style="color:#1e5bd8">blue dot</b> on the right corner; <b>Mouth size</b> makes the
+        mouth bigger or smaller around them.</p>
+      <div class="meyou-frame-box" id="meyou-frame-box">
+        <img id="meyou-frame" alt="The idle video's first frame">
+        <span class="meyou-dot left" data-i="0" title="Red dot: the left corner of the lips"></span>
+        <span class="meyou-dot right" data-i="1" title="Blue dot: the right corner of the lips"></span>
+      </div>
+      <label class="look-row"><span>Mouth size</span><input type="range" id="meyou-size" min="0.6" max="1.6"
+        step="0.02" value="1"><span id="meyou-size-v">1.00x</span></label>
+      <p class="hint" id="meyou-detect-state"></p>
+      <div id="meyou-place-box" hidden>
+        <div class="idle-buttons"><button type="button" id="meyou-place" class="primary">Move the mouth here</button>
+          <span class="hint" id="meyou-place-state"></span></div>
+        <p class="hint">Moves the mouth to the dots, at this size, in a few seconds (the mouth shapes stay the same).
+          The previous position is kept as a backup.</p>
+      </div>
+      <details class="sub-box" id="meyou-make-box">
+        <summary id="meyou-make-title">Make a mouth pack</summary>
+        <div class="grid">
+          <label>Style <select id="meyou-style"><option value="photo">Photo-real</option>
+            <option value="stylised">Stylised (cartoon, drawn or 3D character)</option></select></label>
+          <label>The instructions call them <select id="meyou-subject"><option value="person">a person</option>
+            <option value="woman">a woman</option><option value="man">a man</option></select></label>
+        </div>
+        <label class="check"><input type="checkbox" id="meyou-transitions" checked> Also make the in-between shapes
+          (for Transitions quality; takes about twice as long)</label>
+        <div id="meyou-licence" hidden>
+          <p class="hint warn">The mouth shapes are made by AI models that are downloaded once (from Hugging Face:
+            <code>unsloth/Qwen-Image-2.1-Turbo-GGUF</code>, <code>unsloth/Qwen-Image-2.1-FP8</code> and
+            <code>Qwen/Qwen-Image-2.1</code>). They are not part of FriendAlly and come with their own licences from
+            their developers: read them on their Hugging Face pages (the model pages and their LICENSE files) before
+            you agree. You are responsible for following them, including any changes their developers make later.
+            FriendAlly is a non-commercial research project and makes no statement about what the licences allow.</p>
+          <label>Download <select id="meyou-model">
+            <option value="fast">Fast: about 17 GB (Qwen-Image-2.1-Turbo; a little less detail)</option>
+            <option value="best">Best: about 33 GB (Qwen-Image-2.1; about twice as slow)</option></select></label>
+          <label class="check"><input type="checkbox" id="meyou-agree"> I have read and agree to these models'
+            licences</label>
+        </div>
+        <div class="idle-buttons"><button type="button" id="meyou-go">Make the mouth pack</button>
+          <span class="hint" id="meyou-progress"></span></div>
+        <p class="hint">Your friend pauses while it works: about 10 minutes on a 12 GB graphics card, plus the download
+          the first time (disk space: Fast about 17 GB, Best about 33 GB). Works best with 32 GB of memory (RAM). The
+          previous pack is kept as a backup.</p>
+      </details>
+      <img id="meyou-sheet" class="meyou-sheet" hidden alt="The mouth shapes">
+    </div>
+    <label>Lip timing: <b id="lip-offset-val"></b>
+      <input type="range" id="lip-offset" min="-400" max="400" step="10">
+    </label>
+    <p class="hint">If the mouth moves after the sound, slide left (earlier). If it moves before, slide right. Each
+      engine keeps its own timing (by default MuseTalk −300 ms, MeYouTalk 0 ms). Takes effect after "Update
+      lip-sync".</p>
+    <label class="musetalk-only"><span id="lip-q-label">Quality</span> <span class="tip" tabindex="0" title="None: no lip-sync (the idle video or photo still shows). Fast: quick and light (about 2.6 GB of graphics memory), right for most cards. Full: sharper, but needs about 4.6 GB and a fast card such as an RTX 3090 / 4090 (too slow on an RTX 3060 (12 GB)).">ⓘ</span> <select id="lip-decoder">
+      <option value="none">None: no moving lips (frees about 2.6 GB of graphics memory)</option>
+      <option value="fast">Fast (about 2.6 GB of graphics memory)</option>
+      <option value="full">Full quality (sharper; about 4.6 GB; for 20 GB+ cards like the RTX 4090)</option>
+    </select></label>
+    <label class="musetalk-only">Mouth frames per second <select id="lip-fps">
+      <option value="0">Same as the video (smoothest)</option>
+      <option value="20">20</option>
+      <option value="15">15 (leaves time for Full quality)</option>
+    </select></label>
+    <p class="hint warn" id="lip-full-warn" hidden></p>
+    <p class="hint meyoutalk-only" hidden>Friends without a mouth pack use MuseTalk, with its own settings (choose
+      MuseTalk above to see them).</p>
+    <details id="lip-advanced">
+      <summary>Advanced</summary>
+      <p class="hint">For fine-tuning; the defaults work well.</p>
+      <div class="grid">
+        <label class="musetalk-only">Frames per batch <span class="tip" tabindex="0" title="How many mouth frames are made at once. 16 (the default) is fastest. Smaller uses less graphics memory, and the mouth starts moving a little sooner.">ⓘ</span>
+          <select data-k="lipsync.batch" data-type="number">
+            <option value="2">2</option><option value="4">4</option><option value="8">8</option>
+            <option value="12">12</option><option value="16">16 (default)</option></select></label>
+        <label class="musetalk-only">Face tracking smoothing (frames) <span class="tip" tabindex="0" title="Smooths the mouth's position as the head moves. Higher = steadier, but slower to follow quick head movements. Default 20. Changing it prepares the lips again (1-3 minutes).">ⓘ</span>
+          <input type="number" min="1" max="25" step="2" data-k="lipsync.advanced.smooth_position" data-type="number"></label>
+        <label class="musetalk-only">Face size smoothing (frames) <span class="tip" tabindex="0" title="Same for the face size (zooming in and out). Default 20. Changing it prepares the lips again.">ⓘ</span>
+          <input type="number" min="1" max="25" step="2" data-k="lipsync.advanced.smooth_size" data-type="number"></label>
+        <label class="musetalk-only">Enlarging the face <span class="tip" tabindex="0" title="How the mouth is enlarged on close-ups. Lanczos: sharpest (default). Cubic: sharp. Linear: softest.">ⓘ</span>
+          <select data-k="lipsync.advanced.upscale">
+            <option value="lanczos">Lanczos (sharpest, default)</option><option value="cubic">Cubic</option>
+            <option value="linear">Linear (softest)</option></select></label>
+        <label>Picture quality sent to the window <span class="tip" tabindex="0" title="Picture quality of each mouth frame (50-100). 95 is the default; 100 looks the same but is about 4 times bigger.">ⓘ</span>
+          <input type="number" min="50" max="100" step="1" data-k="lipsync.advanced.jpeg_quality" data-type="number"></label>
+      </div>
+      <div class="idle-buttons"><button type="button" id="advanced-default">Default advanced settings</button></div>
+    </details>
+    <p class="hint">Nothing here changes until you press "Update lip-sync", which restarts the lip-sync (the status
+      shows at the top, next to Save).</p>
+    <details id="look-box">
+      <summary>Mouth look preview</summary>
+      <p class="hint" id="look-none" hidden>Choose an idle video for this friend (Character section) to adjust its mouth.</p>
+      <div id="look-body">
+        <p class="hint">How the talking mouth is placed, colored and blended onto this video (saved per video). The
+          pictures: the video | with the mouth | the blend area.</p>
+        <img id="look-preview" alt="">
+        <p id="look-state" class="look-state"></p>
+        <p class="hint" id="look-status"></p>
+        <label>Preview frame <input type="range" id="look-frame" min="0" max="0" value="0"></label>
+        <label class="check"><input type="checkbox" id="look-show-area" checked> Show the blend area (third picture)
+          and the mouth center (red dot)</label>
+        <details class="sub-box" id="look-pos-box">
+          <summary>Mouth position and size</summary>
+          <p class="hint" id="zone-hint"></p>
+          <p class="hint"><b style="color:#1d7a33">Green box</b> = your friend's mouth: where it is and how wide it is.
+            <b style="color:#a07800">Yellow box</b> = the mouth MuseTalk will draw (the green box &times; Mouth size).
+            Both show in the first picture as you move the sliders. To move the drawn mouth up, down or sideways, use
+            "Where the mouth is drawn inside the blend" under Mouth blend area.</p>
+          <label class="check"><input type="checkbox" id="zone-auto"> Automatic (MuseTalk finds the mouth; untick to
+            use the zone sliders)</label>
+          <div class="look-sliders" id="zone-sliders"></div>
+          <label class="look-row"><span>Mouth size</span><input type="range" id="look-mouth-size" min="0.1" max="3"
+            step="0.1"><span id="look-v-mouth_size"></span></label>
+
+          <div class="idle-buttons"><button type="button" id="pos-default">Default position / size settings</button></div>
+        </details>
+        <details class="sub-box">
+          <summary>Mouth color</summary>
+          <label class="check"><input type="checkbox" data-look="auto_color"> Match the video's colors automatically
+            (then fine-tune below)</label>
+          <div class="look-sliders" data-group="color"></div>
+          <div class="idle-buttons"><button type="button" id="color-default">Default color settings</button></div>
+        </details>
+        <details class="sub-box">
+          <summary>Mouth blend area</summary>
+          <p class="hint">Where the generated mouth is blended onto the video (shown in the third preview picture).</p>
+          <label>Area <select data-look="area">
+            <option value="auto">Automatic (MuseTalk's lower-face mask)</option>
+            <option value="custom">Custom shape around the mouth (box to oval)</option>
+          </select></label>
+          <div id="look-custom">
+            <div class="look-sliders" data-group="area"></div>
+            <label class="check"><input type="checkbox" data-look="keep_in_face"> Keep inside the face outline</label>
+          </div>
+          <div class="look-sliders" data-group="strength"></div>
+          <h4 class="look-sub">Where the mouth is drawn inside the blend</h4>
+          <p class="hint">Moves the mouth without moving the blend (tick "show the blend area" under the preview). <b
+            style="color:#c0392b">Red dot</b> = where MuseTalk draws the mouth, <b style="color:#1e5bd8">blue dot</b> =
+            where it appears: drag the blue dot onto the lips. Shows at once.</p>
+          <div class="look-sliders" data-group="mouthmove"></div>
+          <div class="idle-buttons"><button type="button" id="blend-default">Default blend settings</button></div>
+        </details>
+        <details class="sub-box" id="look-motion-box" hidden>
+          <summary>Mouth movement (dissolve)</summary>
+          <p class="hint">How one mouth shape fades into the next. Each new shape fades in over its own length, up to
+            this many frames: long shapes glide, quick ones stay crisp. 0 = hard cuts. <b>Ghost</b> is how much of the
+            previous mouth still shows at the end of the fade: a little smooths quick shapes, a lot looks blurry. You
+            see it when your friend talks (the preview holds one shape).</p>
+          <div class="look-sliders" data-group="motion"></div>
+          <div class="idle-buttons"><button type="button" id="motion-default">Default movement settings</button></div>
+        </details>
+      </div>
+    </details>
+    <div class="idle-buttons">
+      <button type="button" id="lips-update" class="primary">Update lip-sync</button>
+      <button type="button" id="lip-undo" hidden>Back to what's running</button>
+      <span class="hint warn" id="lip-pending" hidden>Not applied yet</span>
+    </div>
+    <p class="hint">Update lip-sync prepares the lips for this video again: 1-3 minutes. Your friend keeps talking with
+      the current mouth until then (the status shows under the preview). Have fun with huge mouths.</p>
+    <h3 class="sub">Saved versions</h3>
+    <p class="hint">Keep settings you like (the mouth look and Advanced) in a slot for this friend, with a few words
+      to remember them by. <b>Load</b> fills this section with them; <b>Update lip-sync</b> applies them. Default is
+      this video as it arrived and Advanced as shipped: it can be loaded, never saved over. A new idle video starts
+      with the mouth look you were using.</p>
+    <div class="pb-slots">
+      <select id="lip-slot"></select>
+      <button type="button" id="lip-load">Load</button>
+      <button type="button" id="lip-slot-save">Save into this slot…</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Emotions <small>(this friend)</small></h2>
+    <p class="hint">The emotions your friend can feel. Link a video and they show it as body language while you are talking.
+      They always go back to the idle video to think and to talk, so their lips can move. No video = idle video.
+      Nothing changes until you press <b>Update emotions</b>: it saves everything in this section together and
+      shows it again as saved.</p>
+    <div class="grid">
+      <label>Strengths (one per line, weakest first) <textarea id="emo-strengths" rows="4"></textarea></label>
+      <label>Default emotion <input id="emo-default"></label>
+    </div>
+    <p class="hint">Strengths are how strongly a feeling is felt, e.g. slightly / moderately / intensely: "slightly
+      happy" is a small smile, "intensely happy" is overjoyed. Every emotion has every strength; the drop-downs below
+      follow this list as you type it, and renaming a strength in the same place keeps its videos. No strengths =
+      emotions on their own.</p>
+    <div class="emo-row emo-head"><span>Emotion</span><span>Strength</span><span>Video file name</span></div>
+    <div id="emo-rows"></div>
+    <div class="idle-buttons"><button type="button" id="emo-add">+ Add emotion</button>
+      <button type="button" id="remove-unused" title="Delete videos that no emotion, the idle video or the sleeping video uses">Remove unused videos</button></div>
+    <div class="idle-buttons">
+      <button type="button" id="emo-update" class="primary">Update emotions</button>
+      <button type="button" id="emo-undo" hidden>Back to what's saved</button>
+      <span class="hint warn" id="emo-pending" hidden>Not updated yet</span>
+    </div>
+    <div class="emo-row"><span class="emo-fixed">sleeping</span><span></span><select id="emo-sleep"></select></div>
+    <p class="hint">Strength: "All strengths" covers the whole emotion. Add another row with the same emotion and a
+      strength to use a different video just for that strength, e.g. sad / All = Sad, sad / strongly = Crying;
+      angry / slightly = Annoyed, angry / All = Angry, angry / intensely = Rage.</p>
+    <div class="grid">
+      <label>Crossfade between videos (ms) <input type="number" id="emo-fade" min="0" max="2000" step="10"></label>
+      <label>Hold each expression at least (seconds) <input type="number" id="emo-hold" min="0" max="30" step="0.5"></label>
+    </div>
+    <label class="check"><input type="checkbox" id="emo-sound"> Play the emotion videos' sound (breathing, sighs,
+      giggles) while you talk to them</label>
+    <label>Their volume <input type="range" id="emo-volume" min="0" max="1" step="0.05"></label>
+    <p class="hint">Only the emotion videos, and only while you're talking (they never play over your friend's voice).
+      Keep it soft: loud clip sounds can reach the microphone. The idle and sleeping videos stay silent.</p>
+    <label>Import a folder of emotion videos. Name each video after its emotion, e.g. Videos\Poppy\Happy.mp4,
+      Angry.mp4 ("Angry" finds "angry or hateful"; a video with no matching emotion becomes a new emotion named after
+      it; a video with the same name as a linked one replaces it); Idle.mp4 becomes the idle video, Sleeping.mp4 the sleeping
+      video, and a picture in the folder can become the photo. Sub-folders work too (Poppy\Happy\clip.mp4).
+      <input type="file" id="emo-import" webkitdirectory multiple></label>
+    <p class="hint" id="emo-import-status"></p>
+  </section>
+
+  <section>
+    <h2>Memory</h2>
+    <p class="hint">How a memory comes back when you finish talking: <b>1.</b> the memory model imagines the memory
+      that would help most. <b>2.</b> Two searches look through all of this friend's memories: one by meaning (the
+      embedding model) and one by words (like a search box). <b>3.</b> The Judge scores everything they found for how
+      well it fits what you're saying, and the best go into your friend's reply. The 🧠 panel in the main window
+      shows what it looked for.</p>
+    <div class="grid">
+      <label>Memory model (imagines and judges) <select data-k="recall.model" id="recall-model"></select></label>
+    </div>
+
+    <h3 class="sub">1. The imagined thought</h3>
+    <label class="check"><input type="checkbox" data-k="memory.search.smart" data-type="check"> Imagine what to look
+      for: the memory model pictures the memory that would help most ("The user has a dog.") and writes search words
+      for it (prompt: Prompts &gt; Imagine). Tested among 10,000 memories: about twice as accurate as searching with
+      your words. Off: your friend answers about 1.5 s sooner on an RTX 3060 (12 GB).</label>
+    <div class="grid">
+      <label>Search words (max) <span class="tip" tabindex="0" title="How many search words the imagined thought writes for the word search (2b), e.g. Biscuit, vase, broke. Fewer = focused on what it's about. More = a wider net that also finds less related memories. 4 is a good middle.">ⓘ</span>
+        <input type="number" min="1" max="15" data-k="memory.search.keywords" data-type="number"></label>
+    </div>
+
+    <h3 class="sub">2a. Find by meaning (the embedding model)</h3>
+    <div class="grid">
+      <label>Embedding model <span class="tip" tabindex="0" title="Finds memories by meaning, so 'my pup' finds 'the user's dog' even without the same words: it compares the imagined thought with every memory. Any Ollama embedding model works: get one below and it appears here. Changing it re-reads all the memories in the background (a second or two per hundred).">ⓘ</span>
+        <select data-k="recall.embed_model" id="embed-model"></select></label>
+      <label>Run the embedding model on <select data-k="recall.embed_device">
+        <option value="cpu">The processor (no graphics memory; fast enough)</option>
+        <option value="gpu">The graphics card (faster, uses some graphics memory)</option></select></label>
+      <label>Top matches (0 = off) <span class="tip" tabindex="0" title="How many of the memories closest in meaning go to the Judge. The search compares every memory; this is how many it hands over. More = more chances to find the right one, but the Judge takes a little longer.">ⓘ</span>
+        <input type="number" min="0" max="20" data-k="memory.search.by_meaning" data-type="number"></label>
+      <label>Only if at least this similar (0-1) <span class="tip" tabindex="0" title="How close in meaning a memory must be to go to the Judge at all, so nothing is sent when nothing really matches. Higher = only close matches (the Judge is quicker, some memories get missed). Lower = more to check. embeddinggemma: 0.35 works well; nomic-embed-text gives higher numbers: use about 0.45.">ⓘ</span>
+        <input type="number" min="0" max="1" step="0.01" data-k="memory.search.min_similarity" data-type="number"></label>
+    </div>
+    <div class="idle-buttons">
+      <input id="model-get-name" placeholder="Get another model from Ollama, e.g. qwen3-embedding:0.6b" style="flex:1;min-width:16em">
+      <button type="button" id="model-get">Download</button>
+      <span class="hint" id="model-get-state"></span>
+    </div>
+    <p class="hint">embeddinggemma:300m (the default) found the most memories in our tests; qwen3-embedding:0.6b and
+      nomic-embed-text work too. More at ollama.com/search?c=embedding.</p>
+
+    <h3 class="sub">2b. Find by words (no AI model)</h3>
+    <p class="hint">A plain text search through every memory, like a search box. It looks for the imagined thought's
+      search words plus your own last words, with "or" between them, so any one word is a match. Memories with more of
+      the words rank higher, and rare words (a name like Biscuit) count far more than common ones (like broke). It
+      takes well under a millisecond and catches names the meaning search can miss.</p>
+    <div class="grid">
+      <label>Top matches (0 = off) <span class="tip" tabindex="0" title="How many of the best word matches go to the Judge. 0 = off: only the meaning search.">ⓘ</span>
+        <input type="number" min="0" max="12" data-k="memory.candidate_count" data-type="number"></label>
+      <label>Also search your last … words <span class="tip" tabindex="0" title="Your own last words are added to the search words (little words like 'the' are left out; at most 30 words are searched in all). Fewer = focused on the imagined thought. 0 = only its search words.">ⓘ</span>
+        <input type="number" min="0" max="300" step="10" data-k="memory.search.user_words" data-type="number"></label>
+    </div>
+
+    <h3 class="sub">3. The Judge</h3>
+    <p class="hint">The memory model scores each memory found from 0 to 1: would a close friend naturally think of
+      it right now? (prompt: Prompts &gt; Judge). If no real memory passes, the imagined thought's guess is scored on
+      its own and used if it passes, marked as imagined.</p>
+    <div class="grid">
+      <label>Keep memories scoring at least <span class="tip" tabindex="0" title="How sure the Judge must be that a memory fits before your friend brings it up (0-1). Higher (0.8-0.9) = memories only when they clearly fit, so they come up less often. Lower (0.3-0.5) = memories come up almost every time, sometimes ones that don't really fit. 0.75 is a good middle.">ⓘ</span>
+        <input type="number" step="0.05" min="0" max="1" data-k="memory.recall_confidence_threshold" data-type="number"></label>
+      <label>At most (memories per reply) <span class="tip" tabindex="0" title="The most memories that go into your friend's reply. More = richer, more nostalgic replies that bring up the past more often. Fewer = they stay with what you're talking about now. A prompt's Memories entry can use fewer.">ⓘ</span>
+        <input type="number" min="0" max="10" data-k="memory.max_recalled_memories" data-type="number"></label>
+      <label>Newer memory bonus <span class="tip" tabindex="0" title="Added to the newest memory (by the date it was made) for the final recall scores, and split in equal steps down to the oldest memory at 0 (memories made at the same time get the same). It helps a correction win over the memory it corrects. 0 = off.">ⓘ</span>
+        <input type="number" step="0.01" min="0" max="0.5" data-k="memory.newer_bonus" data-type="number"></label>
+    </div>
+    <p class="hint">Ready-made mixes (score / at most): Present-focused 0.9 / 1 · Normal 0.75 / 2 · Nostalgic
+      0.35 / 5</p>
+
+    <h3 class="sub">Making and tidying memories</h3>
+    <label>Categories (<code>name: max memories</code>, one per line; when a category is full, the memories recalled
+      longest ago are forgotten) <textarea id="categories" rows="6"></textarea></label>
+    <div class="grid">
+      <label>Skip a new memory this close in meaning to a stored one (0.5-1) <span class="tip" tabindex="0" title="A new memory isn't saved if it means nearly the same as one already stored. Higher (0.95) = only near-exact repeats are skipped, so similar memories can pile up. Lower (0.8) = more is treated as a repeat, so some genuinely new details may not be saved.">ⓘ</span>
+        <input type="number" step="0.01" min="0.5" max="1" data-k="memory.duplicate_similarity" data-type="number"></label>
+      <label>Fall asleep after (seconds) <input type="number" min="10" data-k="conversation.sleep_after_seconds" data-type="number"></label>
+      <label>Sleep tidies memories from the last (hours, 0 = all) <span class="tip" tabindex="0" title="While your friend sleeps, recent memories are tidied up: duplicates merged, contradictions fixed (the newer memory wins). This is how far back it looks. Longer = more gets tidied, but sleep takes longer.">ⓘ</span>
+        <input type="number" step="0.5" min="0" data-k="sleep.review_hours" data-type="number"></label>
+      <label>Memories tidied per batch <span class="tip" tabindex="0" title="How many memories are tidied in one go while they sleep. More = sleep gets through them sooner. Fewer = each one gets more careful attention.">ⓘ</span>
+        <input type="number" min="1" max="50" data-k="sleep.review_batch" data-type="number"></label>
+    </div>
+    <p class="hint">New memories are saved while awake: when something in the Current situation finishes, and when
+      lines leave the memory window (Brain). Sleep tidies them: merges duplicates, fixes contradictions, trims
+      wasted words.</p>
+    <label>Current situation (updated every time you speak: what just finished, what you're each doing, what's
+      planned) <textarea id="situation" rows="5" readonly></textarea></label>
+    <button type="button" id="clear-situation">Clear the situation</button>
+    <button type="button" id="sleep-now">Go to sleep now (tidy memories)</button>
+    <button type="button" id="start-fresh" class="danger">Start fresh: forget all memories and conversations</button>
+    <p class="hint">Nothing is deleted yet: the old memories and conversation are moved into this friend's folder
+      (<code>data\old_&lt;date&gt;</code>), so they stay with the friend. Delete that folder to forget them for
+      good.</p>
+    <details id="mem-details">
+      <summary>Stored memories (<span id="mem-count">0</span>)</summary>
+      <ul id="mem-list"></ul>
+    </details>
+  </section>
+
+  <section id="prompts">
+    <h2>Prompts <small>(this friend)</small></h2>
+    <p class="hint">Everything FriendAlly asks the language models, step by step. Each step is a list of entries, sent
+      top to bottom: your own <b>text</b>, <b>stored</b> entries (Identity, Rules, your own) and <b>live</b> information
+      filled in at that moment (what the user is saying, the memories...). Sub-entries around an empty entry are left
+      out (or its "if empty" text is used). 🔒 entries are how FriendAlly works and can't be removed.
+      <code>{assistant_name}</code> is your friend's name, <code>{user_name}</code> yours (from About the User). Prompts
+      go with Export; "Restore default prompts" goes back to how they arrived.</p>
+    <details id="pb-stored">
+      <summary>Stored entries (Rules and your own)</summary>
+      <div id="pb-stored-list"></div>
+      <div class="idle-buttons"><button type="button" id="pb-stored-add">+ New stored entry</button></div>
+      <p class="hint">Identity and About the User are edited under Character.</p>
+    </details>
+    <div id="pb-steps"></div>
+    <div class="idle-buttons pb-save-row">
+      <button type="button" id="pb-save" class="primary">Save prompts</button>
+      <span id="pb-state" class="hint"></span>
+    </div>
+    <h3 class="sub">Saved versions</h3>
+    <p class="hint">Keep a version you like in a slot (with a few words to remember it by), try things, and load it
+      again if you don't like how it goes. <b>Default</b> is what this friend arrived with: it can be loaded, never
+      saved over. Loading changes the prompts in use straight away.</p>
+    <div class="pb-slots">
+      <select id="pb-slot"></select>
+      <button type="button" id="pb-load">Load</button>
+      <button type="button" id="pb-slot-save">Save into this slot…</button>
+    </div>
+  </section>
+</form>
+<div id="toast" hidden></div>
+<div id="entry-box" class="modal" hidden><div class="ask-box wide">
+  <h3>Add an entry</h3>
+  <div id="entry-choices"></div>
+  <div class="idle-buttons"><button type="button" id="entry-cancel">Cancel</button></div>
+</div></div>
+<div id="import-box" class="modal" hidden><div class="ask-box wide">
+  <h3 id="imp-title">Import</h3>
+  <label>Into <select id="imp-target"></select></label>
+  <div id="imp-parts"></div>
+  <label class="check" id="imp-rename-row" hidden><input type="checkbox" id="imp-rename"> <span id="imp-rename-text"></span></label>
+  <p id="imp-warning" class="imp-warning"></p>
+  <div class="idle-buttons"><button type="button" id="imp-go" class="primary">Import</button>
+    <button type="button" id="imp-cancel">Cancel</button></div>
+</div></div>
+<div id="ask" hidden><div class="ask-box"><h3 id="ask-title"></h3><p id="ask-text"></p><div id="ask-buttons"></div></div></div>
+<script src="/static/settings.js"></script>
+</body>
+</html>
