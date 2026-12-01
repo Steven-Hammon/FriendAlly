@@ -74,7 +74,9 @@ class OllamaLLM:
         TRACE("LLM", f"{model}: {'always thinks before answering' if THINKERS[model] else 'answers straight away'}")
         return THINKERS[model]
 
-    async def stream_chat(self, model, messages, max_tokens=60, temperature=0.8, think=False, purpose="LLM"):
+    async def stream_chat(self, model, messages, max_tokens=60, temperature=0.8, think=False, purpose="LLM", info=None):
+        """Yields the reply in pieces. info (a dict, optional) gets "cut": True when the reply ran into max_tokens
+        (it then ends in the middle of a sentence)."""
         if not think and await self.always_thinks(model):
             max_tokens += THINK_BUDGET                 # room to think, or the reply comes back empty
         self._mark(model)
@@ -99,11 +101,14 @@ class OllamaLLM:
                         yield piece
                     if data.get("done"):
                         stopped_early = False
+                        if info is not None:
+                            info["cut"] = data.get("done_reason") == "length"
                         break
         finally:
             TRACE(purpose, f"{model}  first token {((first or time.perf_counter()) - t0) * 1000:.0f} ms, "
                            f"total {(time.perf_counter() - t0) * 1000:.0f} ms"
-                           + ("  (stream closed early: sentence limit or interrupted)" if stopped_early else ""),
+                           + ("  (stream closed early: sentence limit or interrupted)" if stopped_early else "")
+                           + ("  (reached max_tokens: the last sentence is unfinished)" if (info or {}).get("cut") else ""),
                   model=model, options=payload["options"], think=payload["think"], messages=messages,
                   thinking=thinking or "(none)", output=out)
             pipeline.remember_sent(purpose, model, messages, out, time.perf_counter() - t0)

@@ -413,10 +413,11 @@ class Orchestrator:
         max_s = int(conv["maximum_sentences"])
         buf, count, full = "", 0, ""
         t_llm = time.perf_counter()
+        info = {}
         stream = self.a.llm.stream_chat(llm_cfg["model"], messages, int(conv["max_reply_tokens"]),
                                         float(llm_cfg.get("temperature", 0.8)), think=llm_cfg.get("think", False),
                                         purpose="LLM-GREETING" if log_extra.get("greeting") else
-                                        "LLM-DAYDREAM" if log_extra.get("daydream") else "LLM-REPLY")
+                                        "LLM-DAYDREAM" if log_extra.get("daydream") else "LLM-REPLY", info=info)
         try:
             async for piece in without_thinking(stream):
                 if tid != self.turn_id:
@@ -433,6 +434,11 @@ class Orchestrator:
                 if count >= max_s:
                     break
             buf = first_person(buf, self.cfg["character"]["name"])
+            if info.get("cut") and count and buf.strip():
+                # the reply ran into Max reply tokens: it stops mid-sentence, and saying that half sentence sounds
+                # like the voice being cut off. End on the last whole sentence instead.
+                TRACE("REPLY", f"Max reply tokens reached: the unfinished last sentence isn't said ({len(buf.split())} words)")
+                buf = ""
             if buf.strip() and count < max_s and speakable(buf):
                 await sentences.put(buf.strip())
                 full += buf.strip()

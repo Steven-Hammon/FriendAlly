@@ -37,6 +37,9 @@ function send(obj) {
 function handle(m) {
   switch (m.type) {
     case 'state':
+      // Talking just finished: with "After talking, show how they feel" their emotion's video plays once (then idle).
+      // Anything else (they listen, think, talk, sleep) ends it.
+      clips.afterTalk = clips.after && m.state === 'IDLE' && (state === 'SPEAKING' || (clips.afterTalk && state === 'IDLE'));
       setState(m.state);
       setEmotion(m.emotion);
       clips.emotion = m.emotion || clips.emotion;
@@ -61,7 +64,9 @@ function handle(m) {
         lipLead = slow ? m.recommended_lead_ms / 1000 : Math.min(lipLead, 1.5);
         lipLatency = null;
       }
-      if (m.w) { talk.width = m.w; talk.height = m.h; }
+      // setting a canvas's size wipes it (even to the same size): only when it changes, or a status message
+      // while she talks blanks the mouth layer until the next frame (a one-frame flash of the idle face)
+      if (m.w && (talk.width !== m.w || talk.height !== m.h)) { talk.width = m.w; talk.height = m.h; fwNote('mouth layer resized'); }
       if (m.preparing != null && !m.ready) {
         lipPreparing = m.preparing < 100;
         if (state !== 'SPEAKING') setStatus(`preparing lips ${m.preparing}%`);
@@ -73,7 +78,9 @@ function handle(m) {
     case 'thinking':
       currentTurn = m.turn_id;
       lipStop();
+      replyShown = [];
       $('#cap-friend').textContent = '';
+      $('#cap-friend').classList.remove('long');
       speechStarted = false;
       if (m.filler !== false) startFiller(m.turn_id);       // your friend speaks first (greeting): no "hmm"
       break;
@@ -98,8 +105,8 @@ function handle(m) {
       break;
     case 'interrupt':
       currentTurn = m.turn_id;             // everything older is now stale
-      if (speechStarted) send({ type: 'log', event: 'SPEECH-STOPPED', detail: 'faded out in 50 ms (barge-in)' });
-      stopSpeech(0.05);
+      if (speechStarted) send({ type: 'log', event: 'SPEECH-STOPPED', detail: 'faded out in 150 ms (barge-in)' });
+      stopSpeech(0.15);                    // 150 ms: the sound being said finishes softly instead of a click
       lipStop();
       fadeOutFiller(0.05);
       break;
@@ -294,12 +301,22 @@ function enqueueSpeech(m) {
   sources.push(src);
   if (lipOn()) lipRequest(m.turn_id, m.seq, start);
   const turn = m.turn_id;
-  if (m.text) setTimeout(() => { if (turn === currentTurn) $('#cap-friend').textContent = m.text; },
-             Math.max(0, (start - now) * 1000));
+  if (m.text) setTimeout(() => { if (turn === currentTurn) showReply(m.text); }, Math.max(0, (start - now) * 1000));
   src.onended = () => {
     sources = sources.filter((s) => s !== src);
     if (turn === currentTurn) checkDone();
   };
+}
+
+// The friend's caption: beside the video (full screen with room, body.side) the whole reply so far, newest at the
+// bottom; over the video only the sentence being said, so it never covers her.
+let replyShown = [];
+function showReply(text) {
+  replyShown.push(text);
+  const cap = $('#cap-friend');
+  cap.textContent = document.body.classList.contains('side') ? replyShown.join(' ') : text;
+  cap.scrollTop = cap.scrollHeight;
+  cap.classList.toggle('long', cap.scrollHeight > cap.clientHeight + 2);   // older lines fade out at the top
 }
 
 function checkDone() {
@@ -451,11 +468,19 @@ function logLipStats(turn) {
 // Not while the window is hidden: nobody sees the mouth, and the graphics card is left to the game or movie.
 function lipOn() { return lip.ready && hasIdleVideo && lip.frames > 0 && !document.hidden; }
 
+// Which idle frame will be on screen when a chunk's first mouth frame is SEEN? The mouth frames are shown at
+// start + lip offset + the sound output's delay (onLipFrame), and the idle video runs on its own clock. The mouth
+// layer is a whole picture of that idle frame: drawn for another moment, the eyes ghost when it fades in and out
+// (and a blink shows twice). Before, the frame was picked for the sound's start, so the mouth layer ran behind
+// the idle video by the sound output's delay: 1-2 frames here, more on speakers or a TV.
+function idleFrameAt(start) {
+  const outLat = playCtx.outputLatency || playCtx.baseLatency || 0;
+  const vt = idleVideo.currentTime + (start + lip.offset + outLat - playCtx.currentTime);
+  return ((Math.floor(vt * lip.fps) % lip.frames) + lip.frames) % lip.frames;
+}
 function lipRequest(turn, seq, start) {
   if (lipTurn !== turn) { lipStop(); lipTurn = turn; }
-  // Which idle frame will be on screen when this chunk starts? (the video runs on its own clock)
-  const vt = idleVideo.currentTime + (start - playCtx.currentTime);
-  const frame = ((Math.floor(vt * lip.fps) % lip.frames) + lip.frames) % lip.frames;
+  const frame = idleFrameAt(start);
   lipChunks[seq] = start;
   lipStat(seq).asked = performance.now();
   if (seq === 0) {
@@ -487,7 +512,7 @@ async function onLipFrame(buf) {
   if (isFiller && t >= fillerCutoff - 0.05) return;                        // speech has started: skip
   const bmp = await createImageBitmap(new Blob([new Uint8Array(buf, 4 + n)], { type: 'image/jpeg' }));
   if (head.turn !== currentTurn) { bmp.close(); return; }
-  lipFrames.push({ t, bmp, filler: isFiller, seq: head.seq });
+  lipFrames.push({ t, bmp, filler: isFiller, seq: head.seq, frame: head.frame });
   lipFrames.sort((a, b) => a.t - b.t);
 }
 
@@ -496,8 +521,7 @@ let fillerCutoff = Infinity;   // once speech is scheduled, no filler mouth fram
 function lipRequestFiller(turn, idx, start) {
   if (lipTurn !== turn) { lipStop(); lipTurn = turn; }
   const seq = fillerSeq++;
-  const vt = idleVideo.currentTime + (start - playCtx.currentTime);
-  const frame = ((Math.floor(vt * lip.fps) % lip.frames) + lip.frames) % lip.frames;
+  const frame = idleFrameAt(start);
   lipChunks[seq] = start;
   send({ type: 'lip_filler', turn_id: turn, seq, filler: fillerTexts[idx], start_frame: frame });
 }
@@ -514,6 +538,7 @@ function lipStop() {
 function setTalk(on) {
   if (on === lipShown) return;
   lipShown = on;
+  fwNote(on ? 'mouth layer on' : `mouth layer off (last mouth frame ${Math.round((playCtx.currentTime - lipLastDraw) * 1000)} ms ago)`);
   talk.style.opacity = on ? '1' : '0';                                     // CSS: 200 ms dissolve
 }
 
@@ -529,6 +554,7 @@ function drawLip() {
   }
   if (cur) {
     if (lipStats[cur.seq]) lipStats[cur.seq].shown++;
+    fwMouthFrame(cur);
     tctx.drawImage(cur.bmp, 0, 0, talk.width, talk.height);
     cur.bmp.close();
     lipLastDraw = t;
@@ -554,6 +580,62 @@ function startIdleVideo() {
     if (!idleVideo.dataset.retried) { idleVideo.dataset.retried = '1'; setTimeout(startIdleVideo, 2000); }
   };
 }
+
+// ---- flash watch: a diagnostic for one-frame flashes. The window keeps a short note of what its layers did
+// (the idle video's frames, the mouth layer coming and going, sudden brightness changes in the mouth frames);
+// F9 ("I just saw it") writes the last 4 seconds to the trace log as FLASH-SEEN, and skipped or stalled idle
+// frames and brightness jumps are written as FLASH-WATCH when they happen.
+const fw = { notes: [], media: -1, wall: 0, idleFrame: -1, bright: null, sent: 0 };
+const fwCanvas = document.createElement('canvas');
+fwCanvas.width = fwCanvas.height = 8;
+const fwCtx = fwCanvas.getContext('2d', { willReadFrequently: true });
+function fwNote(what, urgent = false) {
+  const now = performance.now();
+  fw.notes.push([now, what]);
+  while (fw.notes.length && now - fw.notes[0][0] > 10000) fw.notes.shift();
+  if (urgent && now - fw.sent > 1000) { fw.sent = now; send({ type: 'log', event: 'FLASH-WATCH', detail: what }); }
+}
+function fwMouthFrame(f) {
+  try {
+    fwCtx.drawImage(f.bmp, 0, 0, 8, 8);
+    const d = fwCtx.getImageData(0, 0, 8, 8).data;
+    let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
+    const b = sum / 192;
+    if (fw.bright != null && Math.abs(b - fw.bright) > 6)
+      fwNote(`mouth frame brightness jumped ${fw.bright.toFixed(0)} -> ${b.toFixed(0)} (seq ${f.seq})`, true);
+    fw.bright = b;
+  } catch (e) { /* a closed bitmap: nothing to measure */ }
+  if (f.frame != null && fw.idleFrame >= 0 && lip.frames) {
+    const gap = Math.abs(((f.frame - fw.idleFrame) % lip.frames + lip.frames + lip.frames / 2) % lip.frames - lip.frames / 2);
+    if (gap > 3) fwNote(`mouth frame made for idle frame ${f.frame}, idle video shows ${fw.idleFrame} (${gap} apart)`, gap > 12);
+  }
+}
+if (idleVideo.requestVideoFrameCallback) {
+  const onIdleFrame = (now, meta) => {
+    const fps = lip.fps || 24;
+    if (fw.media >= 0 && !document.hidden) {
+      const dm = meta.mediaTime - fw.media, dw = now - fw.wall;
+      if (dm < 0) fwNote(`idle video looped (${fw.media.toFixed(2)} s -> ${meta.mediaTime.toFixed(2)} s)`);
+      else if (dm > 1.6 / fps) fwNote(`idle video skipped ${Math.round(dm * fps) - 1} frame(s) at ${meta.mediaTime.toFixed(2)} s`, dm > 2.6 / fps);   // one dropped frame is normal
+      if (dw > 150) fwNote(`idle video stalled ${Math.round(dw)} ms at ${meta.mediaTime.toFixed(2)} s`, true);
+    }
+    fw.media = meta.mediaTime; fw.wall = now;
+    fw.idleFrame = lip.frames ? Math.floor(meta.mediaTime * fps + 0.5) % lip.frames : -1;
+    idleVideo.requestVideoFrameCallback(onIdleFrame);
+  };
+  idleVideo.requestVideoFrameCallback(onIdleFrame);
+}
+document.addEventListener('visibilitychange', () => fwNote(document.hidden ? 'window hidden' : 'window shown'));
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'F9') return;
+  e.preventDefault();
+  const now = performance.now();
+  const recent = fw.notes.filter(([t]) => now - t <= 4000).map(([t, w]) => `${((t - now) / 1000).toFixed(2)}s ${w}`);
+  send({ type: 'log', event: 'FLASH-SEEN', detail: `state ${state}, mouth layer ${lipShown ? 'on' : 'off'}, ${windowIsFull() ? 'full screen' : 'window'}; last 4 s: ` +
+        (recent.join(' | ') || 'nothing unusual noted') });
+  log('flash noted (F9)');
+});
 
 // ---------------------------------------------------------------- UI
 $('#btn-mic').onclick = () => {
@@ -651,15 +733,20 @@ start();
 // Never while they think or speak: MuseTalk's mouth (thinking sounds and speech) is made on the idle video.
 // Clips are fetched once into memory (RAM, not graphics memory); only the one on screen is decoded.
 const clips = { map: {}, sleep: '', fadeMs: 50, holdS: 3, sound: false, volume: 0.6, urls: {}, layers: [$('#clip-a'), $('#clip-b')],
-                active: -1, file: '', since: 0, emotion: '', token: 0, timer: null };
-// typing stopped: the emotion video's last loop ends -> back to idle (see startFinishing)
-clips.layers.forEach((el) => el.addEventListener('ended', () => { if (clips.finishing) endReading(); }));
+                active: -1, file: '', since: 0, emotion: '', token: 0, timer: null, after: false, afterTalk: false };
+// typing stopped: the emotion video's last loop ends -> back to idle (see startFinishing); after talking: its one
+// playthrough ends -> idle
+clips.layers.forEach((el) => el.addEventListener('ended', () => {
+  if (clips.afterTalk && el === clips.layers[clips.active]) { clips.afterTalk = false; updateClip(); }
+  else if (clips.finishing) endReading();
+}));
 async function loadClips(cfg) {
   try {
     cfg = cfg || await (await fetch('/api/emotion_videos')).json();
   } catch { return; }
   Object.assign(clips, { map: cfg.map || {}, sleep: cfg.sleep || '', fadeMs: cfg.fade_ms ?? 50, holdS: cfg.hold_s ?? 3,
-                         sound: !!cfg.sound, volume: cfg.volume ?? 0.6, intensities: cfg.intensities || [] });
+                         sound: !!cfg.sound, volume: cfg.volume ?? 0.6, intensities: cfg.intensities || [],
+                         after: !!cfg.after_talk });
   document.documentElement.style.setProperty('--clip-fade', `${clips.fadeMs}ms`);
   const files = [...new Set([...Object.values(clips.map), clips.sleep].filter(Boolean))];
   let n = 0;
@@ -676,17 +763,23 @@ async function loadClips(cfg) {
 function clipWanted() {
   if (!hasIdleVideo) return '';
   if (state === 'SLEEPING') return clips.sleep;
-  if (state !== 'LISTENING' || !clips.emotion) return '';
+  const after = state === 'IDLE' && clips.afterTalk;          // once, right after talking
+  if ((state !== 'LISTENING' && !after) || !clips.emotion) return '';
   // "slight sad": the strength's own video, else the emotion's ("All strengths"). The friend's own strength words
   // (Settings > Emotions > Strengths), and the old defaults for friends made before they could be renamed.
   const full = clips.emotion.toLowerCase().trim();
   const words = [...(clips.intensities || []), 'slightly', 'moderately', 'strongly', 'intensely'];
   const strength = words.map((w) => String(w).toLowerCase().trim()).find((w) => w && full.startsWith(`${w} `));
   const base = strength ? full.slice(strength.length).trim() : full;
-  return clips.map[full] || clips.map[base] || '';
+  const file = clips.map[full] || clips.map[base] || '';
+  if (after && !file) clips.afterTalk = false;                // no video for it: just idle
+  return file;
 }
 function updateClip() {
   const want = clipWanted();
+  if (want && want === clips.file && clips.active >= 0) {   // the same video goes on: looping again if they listen
+    clips.layers[clips.active].loop = !clips.finishing && !clips.afterTalk;
+  }
   if (want === clips.file || (want && !clips.urls[want])) return;
   clearTimeout(clips.timer);
   // While they listen, each expression is held a moment so their face doesn't flicker between emotions;
@@ -716,10 +809,12 @@ function showClip(file) {
   const next = clips.layers[idx];
   clips.active = idx;
   if (next.dataset.file !== file) { next.src = clips.urls[file]; next.dataset.file = file; }
-  next.loop = !clips.finishing;
+  next.loop = !clips.finishing && !clips.afterTalk;
   next.currentTime = 0;
-  // an emotion clip's own sound (breathing, giggles) only while the user talks, if Settings allows it
-  const withSound = clips.sound && state === 'LISTENING' && file !== clips.sleep;
+  // an emotion clip's own sound (breathing, giggles), if Settings allows it: while the user talks, and when it plays
+  // once after the friend talks ("After talking, show how they feel")
+  const withSound = clips.sound && (state === 'LISTENING' || (state === 'IDLE' && clips.afterTalk)) &&
+    file !== clips.sleep;
   next.volume = 0;
   next.muted = !withSound;
   next.play().catch(() => { next.muted = true; return next.play(); }).catch((err) => {
@@ -805,7 +900,7 @@ function layoutSide() {
   const full = document.body.classList.contains('full');
   const shown = [idleVideo, avatar].find((el) => !el.hidden && el.offsetWidth) || avatar;
   const free = (innerWidth - (shown.offsetWidth || 0)) / 2 - 48;
-  const side = full && free >= 260;
+  const side = full && free >= 200;             // (was 260: a big Windows scale / browser zoom left ~277 px)
   document.body.classList.toggle('side', side);
   if (side) document.documentElement.style.setProperty('--side-w', `${Math.min(free, 560)}px`);
 }
@@ -848,6 +943,7 @@ let wasFull = null;
 function showWindowIcons() {
   const full = windowIsFull();
   $('#winbar').hidden = !full;
+  windowTips(!full);
   document.body.classList.toggle('winicons', full);
   // Left full screen (the icons, the browser's exit button, Esc, F11) or went back: remembered, so the first-click
   // helper below doesn't put a window the user chose back into full screen.
@@ -855,6 +951,27 @@ function showWindowIcons() {
     try { localStorage.setItem('fa-windowed', full ? '0' : '1'); } catch (e) { /* storage blocked: fine */ }
   }
   wasFull = full;
+}
+// No pop-up windows over a full-screen friend: the browser's link-address bubble (a link under the mouse) and
+// hover tooltips are separate windows, and each one appearing or going makes Windows switch how it puts a
+// full-screen window on the screen, which some screens show as a one-frame black or white flash (seen with a
+// window watcher: the bubble came and went as the buttons faded in and out under a resting mouse). So the links
+// open by script (no address bubble) and in full screen the tooltips are kept as aria-labels instead.
+document.querySelectorAll('a[data-href]').forEach((a) => {
+  const go = () => { location.href = a.dataset.href; };
+  a.addEventListener('click', (e) => { e.preventDefault(); go(); });
+  a.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+});
+function windowTips(on) {
+  if (on) {
+    document.querySelectorAll('[data-tip]').forEach((el) => { el.title = el.dataset.tip; delete el.dataset.tip; });
+  } else {
+    document.querySelectorAll('[title]').forEach((el) => {
+      el.dataset.tip = el.title;
+      if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', el.title);
+      el.removeAttribute('title');
+    });
+  }
 }
 addEventListener('resize', showWindowIcons);
 document.addEventListener('fullscreenchange', showWindowIcons);

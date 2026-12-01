@@ -33,6 +33,7 @@ character:
   emotion_hold_s: 5.0
   emotion_sound: true
   emotion_volume: 0.2
+  emotion_after_talk: true
 tts:
   voice: af_heart
   speed: 1

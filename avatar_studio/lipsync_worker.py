@@ -91,6 +91,9 @@ class LipSync:
         self.batch_size = batch_size
         self.opt = {**OPTIONS, **{k: v for k, v in (options or {}).items() if k in OPTIONS}}
         self.lip_fps = float(lip_fps or 0)  # mouth frames per second (0 = the video's own rate)
+        self.speed = None            # mouth frames a second this card really makes (measured; see measured())
+        self.auto_fps = None         # with lip_fps 0: the rate it can keep up with (None = the video's rate)
+        self.last_cached = False     # the last frames_for came from face_cache (not a speed measurement)
         self.avatar = None
         self.cancelled = set()
         self.latest_turn = -1             # requests for older turns are stale
@@ -224,6 +227,10 @@ class LipSync:
         # One silent pass through the real path: the first real sentence was ~2x slower without it.
         for _ in self.frames_for(np.zeros(16000 * 2, np.float32), turn=-1, start_frame=0):
             pass
+        # ...and a timed one, so the first reply already uses a rate this card can keep up with
+        t0, n = time.perf_counter(), sum(1 for _ in self.frames_for(np.zeros(int(16000 * 1.5), np.float32),
+                                                                    turn=-1, start_frame=0))
+        self.measured(n, time.perf_counter() - t0)
         self.release()
         return {"frames": len(av["frames"]), "fps": av["fps"], "w": av["w"], "h": av["h"],
                 "stylised": av["stylised"], "zone": av["zone"]}
@@ -479,9 +486,35 @@ class LipSync:
                 yield b + j, k, face
 
     def rate(self, av=None):
-        """Mouth frames per second: the video's rate, or lower (e.g. 15) to leave time for the full decoder."""
+        """Mouth frames per second: the chosen rate (e.g. 15 leaves time for the full decoder), or with "Same as
+        the video" the video's rate, stepped down (20, 15, 12) while this card can't make that many a second:
+        the app drops mouth frames that arrive after their sound, so a steady 15 beats a 24 that stops."""
         fps = (av or self.avatar)["fps"]
-        return min(fps, self.lip_fps) if self.lip_fps else fps
+        if self.lip_fps:
+            return min(fps, self.lip_fps)
+        return min(fps, self.auto_fps or fps)
+
+    def measured(self, frames, secs):
+        """Learn how many mouth frames a second this card really makes (whole chunks: the voice analysis, the
+        GPU and the blending), and choose the rate for the next chunks with room to spare (other programs
+        share the card)."""
+        if frames < 16 or secs <= 0 or self.avatar is None:
+            return
+        s = frames / secs
+        self.speed = s if self.speed is None else 0.6 * self.speed + 0.4 * s
+        if self.lip_fps:
+            return
+        fps = self.avatar["fps"]
+        steps = [fps] + [r for r in (20, 15, 12) if r < fps]          # highest first
+        cur = self.rate()
+        if cur > 0.9 * self.speed:                                   # falling behind: down to what fits
+            new = next((r for r in steps if r <= 0.85 * self.speed), steps[-1])
+        else:                                                        # well ahead: one step up
+            higher = [r for r in steps if r > cur]
+            new = higher[-1] if higher and higher[-1] <= 0.8 * self.speed else cur
+        if new != cur:
+            self.auto_fps = new
+            log(f"mouth frames per second {cur:g} -> {new:g} (this card makes about {self.speed:.1f} a second)")
 
     def compose(self, k, face):
         """Blend a generated face onto idle frame k and JPEG it — the cheap CPU part."""
@@ -501,7 +534,7 @@ class LipSync:
     def prime(self, pcm16k):
         """Pre-generate the mouth for a clip that repeats (thinking sounds): later playback needs no GPU."""
         import hashlib
-        key = hashlib.sha1(pcm16k.tobytes()).hexdigest()
+        key = (hashlib.sha1(pcm16k.tobytes()).hexdigest(), self.rate())     # faces are made at one rate
         if key not in self.face_cache:
             self.face_cache[key] = [face.copy() for _, _, face in self.faces_for(pcm16k, -1, 0)]
         return key
@@ -510,7 +543,8 @@ class LipSync:
         """Yields (i, frame_index, jpeg_bytes) for each video frame of this audio chunk."""
         import hashlib
         n = len(self.avatar["frames"])
-        cached = self.face_cache.get(hashlib.sha1(pcm16k.tobytes()).hexdigest())
+        cached = self.face_cache.get((hashlib.sha1(pcm16k.tobytes()).hexdigest(), self.rate()))
+        self.last_cached = cached is not None
         if cached is not None:           # pre-generated mouth (made from nearby idle poses) blended onto frame k
             for i, face in enumerate(cached):
                 if self.stale(turn):
@@ -721,6 +755,8 @@ async def serve(port, batch_size, decoder, lip_fps=0, options=None):
                     count += 1
                 await fut
                 el = time.perf_counter() - t0
+                if not ls.last_cached and not ls.stale(m["turn"]):
+                    ls.measured(count, gen.get("s", el))          # the next chunks use a rate it keeps up with
                 await send_event(event="done", turn=m["turn"], seq=m["seq"], frames=count,
                                  seconds=round(el, 2), fps=round(count / el, 1) if el else None,
                                  gen_s=round(gen.get("s", el), 2), send_wait_s=round(send_wait, 2),

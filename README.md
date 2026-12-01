@@ -29,14 +29,25 @@ and it would still work perfectly: everything runs on your computer, and nothing
 
 <table>
   <tr>
-    <td align="center"><img src="starter/poppy/avatar.png" width="200" alt="Poppy"><br><b>Poppy</b><br>the starter friend, ready to talk</td>
+    <td align="center"><img src="starter/poppy/avatar.png" width="200" alt="Poppy"><br><b>Poppy</b><br>starter friend, with emotion videos</td>
+    <td align="center"><img src="docs/media/Sue.gif" width="200" alt="Sue"><br><b>Sue</b><br>starter friend, with video mouths</td>
     <td align="center"><img src="docs/media/Julie.gif" width="200" alt="Julie"><br><b>Julie</b><br>example photo and idle video</td>
-    <td align="center"><img src="docs/media/Sue.gif" width="200" alt="Sue"><br><b>Sue</b><br>example photo and idle video</td>
   </tr>
 </table>
 
-Poppy moves in the first time you start FriendAlly, with her emotion videos, voice and personality. Julie and Sue
-(in [`examples/`](examples)) show what a photo and an idle video for your own companion look like.
+Poppy and Sue move in the first time you start FriendAlly, each with her own voice and personality:
+
+- **Poppy** shows emotions: she has a video for each feeling (happy, shy, laughing...) and switches to it as
+  the conversation changes how she feels.
+- **Sue** shows the most natural mouth: MeYouTalk *Video* quality, drawn from 37 short videos of her own lips
+  and jaw moving between sounds. She has no emotion videos yet. Her idle video
+  (`starter\sue\idle_videos\Idle.mp4`) holds the ComfyUI workflow it was made with: drop it into ComfyUI to make
+  emotion videos for her, or your own friend's idle video.
+
+<p align="center"><img src="docs/media/sue-talking.gif" width="400" alt="Sue talking with MeYouTalk Video quality"><br>
+<i>Sue talking in FriendAlly, with MeYouTalk Video quality</i></p>
+
+Julie and Sue (in [`examples/`](examples)) show what a photo and an idle video for your own companion look like.
 
 ## What you need
 
@@ -54,7 +65,7 @@ Poppy moves in the first time you start FriendAlly, with her emotion videos, voi
    and asks you to agree to their licences, then installs everything into the FriendAlly folder (and
    [Ollama](https://ollama.com), if you don't have it yet). It downloads about 14 GB, so it takes a while. If it
    stops, run it again and it carries on where it stopped.
-3. After that, **`start.bat`** opens FriendAlly, and Poppy says hello.
+3. After that, **`start.bat`** opens FriendAlly, and Poppy says hello (Sue is in Settings > Friends).
 
 The full **[User Guide](docs/User_Guide.md)** explains everything else: talking, friends, memory, prompts,
 lip-sync and settings. It is also in the app (Help).
@@ -67,6 +78,11 @@ lip-sync and settings. It is also in the app (Help).
    same picture at both ends) so each video loops smoothly.
 3. In FriendAlly's Settings, press **+ New friend**, give them a name and an identity, and load your videos.
 4. Start talking.
+5. For the most natural mouth, like Sue's, make them 37 short mouth videos with the ComfyUI workflows and prompts
+   in [`examples/Mouth videos/`](examples/Mouth%20videos). FriendAlly frames their face for you, and turns the
+   videos into their mouth pack in under a minute
+   ([User Guide](docs/User_Guide.md#your-own-mouth-videos-video-quality-for-your-own-friend)).
+   Or let FriendAlly make a mouth pack from the idle video by itself (Settings → Lip-sync).
 
 Look at Julie and Sue in [`examples/`](examples) to see what works well. Friends can be exported as one `.zip`
 and imported by anyone else.

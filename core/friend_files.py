@@ -5,6 +5,8 @@ A friend file is a zip with:
     character.yaml, identity.md, avatar.*
     prompts.json                their Prompt Builder steps (only if they differ from FriendAlly's own)
     idle_videos/*.mp4 (+ *.look.json)    idle and emotion videos with their mouth settings
+    lipsync-library/...         the MeYouTalk mouth pack made for the idle video (calibration, pictures, the mouth
+                                videos), only if it matches the idle video
     data/...                    memories, conversations, About the User - only if the person exporting chose to include them
 Lip-sync preparation (lipsync/) is not included: it is rebuilt on the new computer.
 
@@ -13,7 +15,9 @@ Importing can take the whole friend (a new friend) or only some PARTS of it, int
     prompts    the steps and stored entries, brain (models), conversation style, memory settings (never the emotions)
     videos     emotions and videos as one: the videos, the emotions, their strengths and default, which video each
                shows (all replaced, as in the file), idle and sleeping videos, mouth looks (with their defaults),
-               crossfade and hold
+               crossfade and hold, the mouth pack
+    mouth      only the idle video, its mouth looks (both engines, with their defaults) and the MeYouTalk mouth pack:
+               the emotion videos, emotions and memories stay as they are
     memories   memories, conversations, the Current situation, About the User (they replace, never merge)
 Before anything of an existing friend is replaced, the whole friend is saved to backups/<Name> <date time>.zip.
 """
@@ -34,7 +38,35 @@ FORMAT = 1
 DATA_FILES = ("memory.sqlite", "conversation.jsonl", "state.json", "archive.jsonl", "conversation_archive.jsonl",
               "about_you.md")
 _ALLOWED = re.compile(r"^(character\.yaml|identity\.md|prompts\.json|voice/reference\.(wav|json)|avatar\.(png|jpe?g|webp|gif|svg)|"
-                      r"idle_videos/[^/]+\.(mp4|look\.json|look\.default\.json)|data/.+)$", re.IGNORECASE)
+                      r"idle_videos/[^/]+\.(mp4|look\.json|look\.default\.json)|data/.+|"
+                      r"lipsync-library/(avatar-calibration\.json|mouths\.png|images/[^/]+\.(png|json)|"
+                      r"(images/)?MeYouTalk Video/[^/]+\.mp4))$", re.IGNORECASE)
+PACK = "lipsync-library"
+
+
+def pack_files(folder: Path, over):
+    """The friend's MeYouTalk mouth pack as (file, name in the zip) pairs (relative to the friend's folder), if it is
+    placed on their idle video (a pack only placed on an earlier idle video would be no use on the other computer).
+    When that placement is one kept for switching back (avatar-calibration.for-<sha>.json), it goes in the file as
+    the pack's avatar-calibration.json."""
+    from core import meyoutalk
+    lib = Path(folder) / PACK
+    idle = Path(folder) / str((over.get("character") or {}).get("idle_file") or "")
+    cal = None
+    for c in meyoutalk.calibrations(lib):
+        try:
+            need = json.loads(c.read_text(encoding="utf-8-sig")).get("video_sha256")
+        except (OSError, ValueError):
+            continue
+        if not need or (idle.is_file() and meyoutalk.video_hash(idle) == need):
+            cal = c
+            break
+    if cal is None:
+        return []
+    main = f"{PACK}/avatar-calibration.json"
+    files = [(rel, rel) for rel in sorted(p.relative_to(folder).as_posix() for p in lib.rglob("*") if p.is_file())
+             if _ALLOWED.match(rel) and rel != main]
+    return files + [(cal.relative_to(folder).as_posix(), main)]
 
 
 def export_friend(folder: Path, dest: Path, memories: bool, version: str, everything=False, settings=None):
@@ -67,8 +99,10 @@ def export_friend(folder: Path, dest: Path, memories: bool, version: str, everyt
         for p in sorted(vids.glob("*")) if vids.exists() else []:
             if p.suffix.lower() == ".mp4" and p.name.lower() in used:
                 z.write(p, f"idle_videos/{p.name}", compress_type=zipfile.ZIP_STORED)
-            elif ".look" in p.name and p.name.endswith(".json") and p.name.split(".look")[0].lower() + ".mp4" in used:
+            elif ".look" in p.name and p.name.endswith(".json") and look_video(p.name) in used:
                 z.write(p, f"idle_videos/{p.name}", compress_type=zipfile.ZIP_DEFLATED)
+        for rel, arc in pack_files(folder, over):    # pictures and videos: already compressed
+            z.write(folder / rel, arc, compress_type=zipfile.ZIP_DEFLATED if rel.endswith(".json") else zipfile.ZIP_STORED)
         if memories:
             data = folder / "data"
             for n in DATA_FILES:
@@ -95,6 +129,15 @@ def export_friend(folder: Path, dest: Path, memories: bool, version: str, everyt
     return name
 
 
+def look_video(name):
+    """The video a look file belongs to: "Idle.look.json" and "Idle.meyoutalk.look.json" (MeYouTalk's own) are
+    both Idle.mp4's (lower case)."""
+    base = name.split(".look")[0]
+    if base.lower().endswith(".meyoutalk"):
+        base = base[:-len(".meyoutalk")]
+    return base.lower() + ".mp4"
+
+
 def used_videos(over):
     """Lower-case file names of the videos a friend actually uses (idle, emotion clips, sleeping)."""
     ch = over.get("character") or {}
@@ -109,9 +152,12 @@ def inspect_friend(path: Path):
     if path.is_dir():
         over = yaml.safe_load((path / "character.yaml").read_text(encoding="utf-8")) or {}
         videos = len(list((path / "idle_videos").glob("*.mp4")))
+        names = [p.relative_to(path).as_posix() for p in path.rglob("*") if p.is_file()]
+        idle = _idle_name(over, names)
         return {"name": (over.get("character") or {}).get("name", path.name), "memories": False, "version": "",
-                "videos": videos, "parts": {"identity": True, "prompts": True, "videos": videos > 0,
-                                            "memories": False}}
+                "videos": videos, "pack": pack_kind(names),
+                "parts": {"identity": True, "prompts": True, "videos": videos > 0, "mouth": bool(idle),
+                          "memories": False}}
     try:
         with zipfile.ZipFile(path) as z:
             names = z.namelist()
@@ -124,8 +170,22 @@ def inspect_friend(path: Path):
     has_data = any(n.startswith("data/") and n[5:] in DATA_FILES for n in names)
     videos = sum(1 for n in names if n.startswith("idle_videos/") and n.lower().endswith(".mp4"))
     return {"name": manifest.get("name") or (over.get("character") or {}).get("name", "Friend"),
-            "memories": has_data, "version": manifest.get("version", "?"), "videos": videos,
-            "parts": {"identity": True, "prompts": True, "videos": videos > 0, "memories": has_data}}
+            "memories": has_data, "version": manifest.get("version", "?"), "videos": videos, "pack": pack_kind(names),
+            "parts": {"identity": True, "prompts": True, "videos": videos > 0,
+                      "mouth": bool(_idle_name(over, names)), "memories": has_data}}
+
+
+def _idle_name(over, names):
+    """The idle video's path inside a friend file / folder ("idle_videos/Idle.mp4"), if it's there."""
+    n = "idle_videos/" + Path(str((over.get("character") or {}).get("idle_file") or "")).name
+    return n if n != "idle_videos/" and n in names else None
+
+
+def pack_kind(names):
+    """What mouth pack a friend file holds: "video" (with mouth videos), "pictures", or None."""
+    if f"{PACK}/avatar-calibration.json" not in names:
+        return None
+    return "video" if any("/MeYouTalk Video/" in n and n.lower().endswith(".mp4") for n in names) else "pictures"
 
 
 def _safe_members(z):
@@ -276,7 +336,7 @@ def add_starter(chars, src: Path, existing_names=()):
 
 
 # ---- importing parts of a friend -------------------------------------------------------------------------------
-PARTS = ("identity", "prompts", "videos", "memories")
+PARTS = ("identity", "prompts", "videos", "mouth", "memories")
 IDENTITY_KEYS = ["tts.voice", "tts.speed", "tts.qwen.voice_description", "tts.qwen.temperature",
                  "tts.qwen.clone_temperature", "tts.qwen.clone_emotion", "fillers",
                  "kokoro_fillers"]
@@ -424,6 +484,26 @@ def import_parts(chars, path, parts, target=None, existing_names=(), new_name=No
             ch["emotion_videos"] = copy.deepcopy((theirs.get("character") or {}).get("emotion_videos") or {})
             if their_emotions:
                 emo["available"] = their_emotions
+
+        if "mouth" in parts and "videos" not in parts:   # only the idle video, its looks and the pack
+            idle = _idle_name(theirs, names)
+            if idle:
+                stem = idle[len("idle_videos/"):-len(".mp4")]
+                (folder / "idle_videos").mkdir(exist_ok=True)
+                for n in names:
+                    if n == idle or (n.startswith(f"idle_videos/{stem}.") and n.endswith(".json") and ".look" in n):
+                        src.copy(n, folder / n)
+                for n in [n for n in names if n.startswith(f"idle_videos/{stem}.") and n.endswith(".look.json")]:
+                    default = n[:-len(".look.json")] + ".look.default.json"
+                    if default not in names:
+                        shutil.copy2(folder / n, folder / default)
+                ch["idle_file"] = (theirs.get("character") or {}).get("idle_file") or idle
+
+        if ("videos" in parts or "mouth" in parts) and any(n.startswith(PACK + "/") for n in names):
+            shutil.rmtree(folder / PACK, ignore_errors=True)  # the pack goes with the idle video: theirs, whole
+            for n in names:
+                if n.startswith(PACK + "/"):
+                    src.copy(n, folder / n)
 
         if "memories" in parts:                           # replace, never merge
             data = folder / "data"

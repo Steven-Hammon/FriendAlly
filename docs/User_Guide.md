@@ -35,7 +35,8 @@ best quality) with a current driver. About 30 GB of free disk space (more for th
    or `setup.bat basic` (or `setup.bat best`).
 4. After that, **`start.bat`** opens FriendAlly. The window appears when everything has loaded (20–40 seconds).
 
-The first time, FriendAlly adds the **starter friend**, who starts talking to you straight away. The first
+The first time, FriendAlly adds the two **starter friends**: Poppy, who starts talking to you straight away (she
+has emotion videos), and Sue (she has MeYouTalk mouth videos; switch to her in Settings > Friends). The first
 time you open ⚙ Settings, a welcome explains how to **import** a friend someone shared with you or **create**
 your own (the **Help** button next to *Friends* shows it again any time).
 
@@ -105,13 +106,14 @@ The talking mouth is drawn onto the idle video by MuseTalk. A new video is prepa
 status next to *Save* at the top of Settings shows when the lips are ready (dark red = preparing,
 dark green = ready).
 
-**Engine**: *MuseTalk* (the default) draws a mouth for any face. *MeYouTalk* draws it from a **mouth pack**:
+**Engine**: *MuseTalk* draws a mouth for any face. *MeYouTalk* (the default) draws it from a **mouth pack**:
 pictures of the friend's own mouth shapes, made once for one idle video, timed to the spoken words by a small
 aligner (about 1.9 GB of graphics memory). Both come with FriendAlly and setup installs both. Choose *MeYouTalk*
-and press *Update lip-sync*: a friend whose idle video has a pack uses MeYouTalk (Poppy's comes with FriendAlly),
+and press *Update lip-sync*: a friend whose idle video has a pack uses MeYouTalk (Poppy's and Sue's come with FriendAlly),
 any other friend keeps MuseTalk (the note under Engine says which, and why). Only the chosen engine's settings
-show. *MeYouTalk quality*: *Standard* (13 mouth shapes) or *Transitions* (23: in-between shapes for smoother
-changes, if the pack has them). MeYouTalk times each whole sentence from its words, so the voice waits for the
+show. *MeYouTalk quality*: *Standard* (13 mouth shapes), *Transitions* (23: in-between shapes for smoother
+changes, if the pack has them) or *Video* (short mouth-transition videos: the lips and jaw really move between
+sounds; for a pack with a `MeYouTalk Video` folder, see `MeYouTalk\VIDEO_MOUTHS.md`). MeYouTalk times each whole sentence from its words, so the voice waits for the
 first mouth frames: about 3 seconds at first, then adapting to this computer's speed (1.5-6 s); its thinking
 sounds are analysed in advance and start sooner. Each engine has its own timing (MuseTalk −300 ms, MeYouTalk
 0 ms) and its own mouth look for each video.
@@ -119,7 +121,15 @@ sounds are analysed in advance and start sooner. Each engine has its own timing 
 **Mouth pack** (with MeYouTalk chosen) shows the idle video's first frame with a **red dot** (the left corner of
 the lips) and a **blue dot** (the right corner), and a *Mouth size* slider. For a friend with a pack the dots
 show where its mouth is: move them (or the size) and press *Move the mouth here* to re-place it in a few seconds
-(the shapes stay the same; the previous position is kept). *Make a mouth pack* makes one from the idle video
+(the shapes stay the same; the previous position is kept).
+**A new idle video** (even the same face with a blue shirt) is a different file, so the pack isn't placed on it
+yet and the friend uses MuseTalk meanwhile: the title says *placed on another idle video* and the dots start
+where the mouth was. Check them and press *Use this mouth pack here* (or *Update lip-sync*): a few seconds, no
+new shapes. The pack remembers its place on each idle video, so switching back needs nothing. **Mouth pack to
+use** can also put another friend's pack (or one that comes with MeYouTalk) on this friend: they get a copy (their
+own pack is kept beside it) and the mouth blend starts on *Automatic*, since a big blend would bring the other
+face's nose and cheeks along. Best on a similar face; a human mouth on a cartoon works, and looks it.
+*Make a mouth pack* makes one from the idle video
 (for a human face the corners are found for you): it needs the mouth-shape model, downloaded once after you
 agree to its licences, **Fast** (about 17 GB, Qwen-Image-2.1-Turbo, a little less detail) or **Best** (about
 33 GB, Qwen-Image-2.1, about twice as slow), then takes about 10 minutes on a 12 GB graphics card while your
@@ -127,9 +137,12 @@ friend pauses. Making one works best with 32 GB of memory (RAM): Settings warns 
 stops before it starts if the disk is too full. The pack goes in the friend's folder (`lipsync-library\`); a
 previous one is kept beside it, and *Move the mouth here* keeps the previous position in
 `avatar-calibration.previous.json`.
-**Mouth movement (dissolve)** sets how one mouth picture fades into the next: *Dissolve: up to N frames* (a
+**Mouth movement** sets how one mouth picture fades into the next: *Dissolve: up to N frames* (a
 shape fades in over its own length, up to that many frames, so long shapes glide and quick ones stay crisp)
-and *Ghost on quick shapes* (how much of the previous mouth still shows on the last fade frame).
+and *Ghost on quick shapes* (how much of the previous mouth still shows on the last fade frame). For *Video*
+quality: *Video fade frames* (the crossfade where two sounds meet on their way to and from neutral; 0 = off),
+*Motion blur* with its *strength*, *Blur up to* (only movements this short are blurred), *Blur from* (where on
+the mouth the blur starts, around the lower lip) and *Blur edge* (how softly it starts).
 
 **For power users: edit the mouth shapes yourself.** A mouth pack is plain PNG pictures, so any image editor
 can touch them up or replace them. They're in `characters\<friend>\lipsync-library\images\`: one per mouth shape
@@ -139,6 +152,43 @@ Only an oval around the mouth is blended onto the video, so changes elsewhere ar
 don't follow your edits: change them to match. Copy the folder first, then press *Update lip-sync* to see the
 result. The pictures that guide new packs are in `MeYouTalk\image_creator\references\poppy-expanded13\crops\`
 (256 × 256 mouth close-ups, same names): change them to steer every pack made afterwards.
+
+### Your own mouth videos (Video quality for your own friend)
+
+Sue's natural mouth comes from 37 short videos of her lips and jaw, each moving from one sound back to a relaxed
+mouth. You can make the same 37 for your own friend, and FriendAlly turns them into their mouth pack in under a
+minute (no mouth-shape model to download). It's the most work, and gives the most natural mouth.
+
+1. **Save their face.** In Settings → Lip-sync (engine *MeYouTalk*), put the red and blue dots on the lip corners
+   and press *Save their face for mouth videos*. It saves `characters\<friend>\mouth-video-face.png`: their
+   idle video's face, framed exactly like Sue's mouth videos (512 × 512, the mouth in the same place and the same
+   size). Start every mouth video from this picture, so they all line up. A sharp, front-facing idle video works
+   best.
+2. **Make the 37 videos.** `examples\Mouth videos\` has the two ComfyUI workflows and all the prompts Sue's were
+   made with, and its README has the steps. Drag a workflow video into ComfyUI to load it. In short:
+   - Make your friend say lists of sounds (*Get Shapes Workflow*) and grab a still of each mouth shape.
+   - Line the stills up on the neutral one, so the eyes and nose don't move.
+   - Make each video from a sound's still to a relaxed mouth (*Create Mouth Transitions Workflow*).
+   - Even the speed out to 24 frames in a video editor.
+
+   Sue's own 37 are in `starter\sue\lipsync-library\MeYouTalk Video\`.
+3. **Check each one.** It should start on the sound's mouth shape and end on a relaxed, closed or slightly open
+   mouth, without the head or camera moving. 512 × 512 and 24 frames like Sue's is best; other sizes and lengths
+   work if the framing is the same.
+4. **Name them exactly like Sue's**, including capitals and commas (`Neutral-Ee_Ee,I.mp4`,
+   `Neutral-Oh_T,D,Y.mp4`...). The full list is in `MeYouTalk\VIDEO_MOUTHS.md`.
+5. **Give them to your friend.** Press *Open their MeYouTalk Video folder* in the Mouth pack box (it makes
+   `characters\<friend>\MeYouTalk Video\`) and copy the videos into it.
+6. **Make the pack.** Reopen Settings. *Mouth pack to use* now offers *Their own mouth videos (37 of 37)*. Check
+   the dots are on the lip corners and press *Make the pack from these videos* (or *Update lip-sync*). The still
+   mouth shapes for Standard and Transitions quality are taken from the videos too. The videos move into the
+   pack, and any earlier pack is kept beside it (`lipsync-library.old-…`).
+7. Choose **MeYouTalk quality: Video** and press *Update lip-sync*. If one sound looks wrong, make that video
+   again, put it in `characters\<friend>\lipsync-library\MeYouTalk Video\` with the same name, and press
+   *Update lip-sync*.
+
+Missing videos are named in Settings before you start. The 13 that the still shapes come from must be there;
+for any other missing video, another one stands in and the log names the missing one.
 
 **Quality** chooses the decoder that turns MuseTalk's result into the picture: *Fast* (a tiny decoder, about
 2.6 GB of graphics memory, about 60 mouth frames a second on an RTX 3060 (12 GB)) or *Full* (the original Stable Diffusion
@@ -257,8 +307,14 @@ Every number in these steps is in Settings → Memory; every prompt is in Settin
   FriendAlly closes anyway; what wasn't saved is saved next time. When the computer sleeps, FriendAlly stays open
   while its window does. Starting FriendAlly while one is still closing waits for it; while one is running, its
   window opens.
+- **Emotions → After talking, show how they feel**: when they finish talking, the video for the emotion they
+  feel plays once ("I'm so excited about our walk!", then the Excited video), then the idle video. Talking or
+  typing to them while it plays switches to what they feel now, as usual. On for starter Poppy.
+- **Contents** (top of Settings): every section and box in Settings; click one and it opens, ready to edit,
+  with the page scrolled to it. Boxes you open stay open the next time Settings opens.
 - **Emotions → Play the emotion videos' sound**: breathing, sighs and giggles from the emotion videos, softly,
-  only while you're talking to them (never over their voice). The idle and sleeping videos stay silent.
+  while you're talking to them, and when an emotion video plays once after they talk (never over their voice).
+  The idle and sleeping videos stay silent.
 - **Brain → Daydreaming**: each time the sleep timer ticks there's a chance (1 in 10 by default) that your friend
   lets their mind wander: two random words and two memories become a curious question ("Have you ever thought
   about…?"). *Worth asking?* scores it; if it's good enough they ask you out loud, waking up if they were asleep,
@@ -363,7 +419,10 @@ starts, it deletes the older traces (they held the words) and takes the words ou
 | `imports\` | put shared friend files here to import them |
 | `removed_friends\` | removed friends, as importable `.zip` files |
 | `backups\` | a friend as they were before an import replaced parts of them (importable `.zip` files) |
-| `starter\` | the starter friend |
+| `starter\` | the starter friends (Poppy and Sue) |
 | `runtime\` | logs and FriendAlly's own working files |
 | `avatar_studio\` | MuseTalk (lip-sync) and the idle-video studio |
 | `MeYouTalk\` | the MeYouTalk lip-sync engine and mouth-pack maker (its own MIT licence; see its README) |
+| `characters\<friend>\lipsync-library\` | the friend's mouth pack (MeYouTalk): pictures, placement, `MeYouTalk Video\` |
+| `characters\<friend>\MeYouTalk Video\` | your own mouth videos, waiting to become the friend's pack (see *Your own mouth videos*) |
+| `examples\Mouth videos\` | the ComfyUI workflows (inside the videos) and prompts Sue's mouth videos were made with |

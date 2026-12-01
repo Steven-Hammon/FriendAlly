@@ -1,0 +1,104 @@
+character:
+  name: Sue
+  identity_file: identity.md
+  avatar: avatar.png
+  idle_file: idle_videos/Idle.mp4
+  emotion_videos: {}
+  emotion_fade_ms: 50
+  emotion_hold_s: 5.0
+tts:
+  voice: af_heart
+  speed: 1
+  qwen:
+    voice_description: A cute 14-year-old girl.
+    temperature: 0.7
+    clone_temperature: 0.9
+    clone_emotion: true
+fillers:
+- Hmm...
+- Mmm...
+- Um...
+- Uh...
+- Ah...
+- Oh...
+- Hmm, okay...
+kokoro_fillers:
+- Um...
+- Uhm...
+- Ah...
+- Oh...
+- '[Mm](/ˈəm/)...'
+emotion:
+  default: neutral
+  available:
+  - neutral
+  - pouting
+  - rage
+  - sad
+  - scared
+  - smug
+  - happy
+  - love
+  - laughing
+  - angry
+  - annoyed
+  - blushing
+  - confused
+  - crying
+  - despondent
+  - disgusted
+  - excited
+  - hopeful
+  - mischievous
+  - offended
+  - shocked
+  - surprised
+  - worried
+  - curious
+  - shy
+  intensity: []
+memory:
+  update_about_you: true
+  duplicate_similarity: 0.8
+  candidate_count: 3
+  recall_confidence_threshold: 0.75
+  max_recalled_memories: 2
+  newer_bonus: 0.08
+  categories:
+    person:
+      max_memories: 300
+    place:
+      max_memories: 150
+    event:
+      max_memories: 300
+    concept:
+      max_memories: 250
+    process:
+      max_memories: 150
+    object:
+      max_memories: 150
+    self:
+      max_memories: 200
+  search:
+    smart: true
+    keywords: 6
+    user_words: 100
+    by_meaning: 4
+    min_similarity: 0.35
+    turns: 1
+daydream:
+  enabled: true
+  chance: 0.1
+  bar: 6
+llm:
+  temperature: 0.8
+conversation:
+  maximum_sentences: 4
+  max_reply_tokens: 150
+  recent_turns: 80
+  leave_lines: 6
+  greet_on_start: true
+  sleep_after_seconds: 60
+sleep:
+  review_hours: 4
+  review_batch: 10

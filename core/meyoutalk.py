@@ -83,10 +83,23 @@ def _images(library):
     return None
 
 
+VIDEO_FOLDER = "MeYouTalk Video"          # the mouth-transition videos, next to images/ in a pack
+
+
+def video_folder(library):
+    """<pack>/MeYouTalk Video/ (or inside its images folder), if it holds any videos."""
+    for d in (Path(library) / VIDEO_FOLDER, Path(library) / "images" / VIDEO_FOLDER):
+        if d.is_dir() and any(d.glob("*.mp4")):
+            return d
+    return None
+
+
 def qualities(library):
-    """standard always; transitions when the pack has the in-between pictures (mid_*.png)."""
+    """standard always; transitions when the pack has the in-between pictures (mid_*.png); video when it has the
+    mouth-transition videos (missing ones are reported when it loads, not hidden here)."""
     images = _images(library)
-    return ["standard", "transitions"] if images and any(images.glob("mid_*.png")) else ["standard"]
+    out = ["standard", "transitions"] if images and any(images.glob("mid_*.png")) else ["standard"]
+    return out + ["video"] if video_folder(library) else out
 
 
 def _candidates(root):
@@ -111,12 +124,35 @@ def pack_corners(calibration):
             for x in (192.0, 334.0)]
 
 
+def pack_size(calibration):
+    """The Mouth size the pack was last placed at (Settings' slider; the corners already include it), 1 if none."""
+    try:
+        return min(max(float(_read(calibration).get("mouth_size", 1.0)), 0.6), 1.6)
+    except (TypeError, ValueError):
+        return 1.0
+
+
+SIDE = "avatar-calibration.for-"          # a pack's placement on another idle video: avatar-calibration.for-<sha12>.json
+
+
+def calibrations(library):
+    """A pack's calibrations: its current one, then the ones kept for the friend's other idle videos (so switching
+    back to an earlier idle video finds its placement again)."""
+    lib = Path(library)
+    main = lib / "avatar-calibration.json"
+    return ([main] if main.exists() else []) + sorted(lib.glob(SIDE + "*.json"))
+
+
+def side_calibration(library, sha):
+    return Path(library) / f"{SIDE}{sha[:12]}.json"
+
+
 def find_pack(root, friend_folder, video):
     """{"library", "calibration", "qualities", "name"} for this friend's idle video, or None."""
     if not video or not Path(video).exists():
         return None
     own = Path(friend_folder) / "lipsync-library"
-    pairs = ([(own / "avatar-calibration.json", own)] if (own / "avatar-calibration.json").exists() else [])
+    pairs = [(cal, own) for cal in calibrations(own)]
     if root:
         pairs += list(_candidates(root))
     want = None
@@ -133,3 +169,44 @@ def find_pack(root, friend_folder, video):
         return {"library": str(lib), "calibration": str(cal), "qualities": qualities(lib),
                 "name": lib.name if lib != own else "lipsync-library (this friend's own)"}
     return None
+
+
+def pack_info(library, calibration):
+    """{"library", "calibration", "qualities", "kind"} for a complete pack, else None (kind: video / pictures)."""
+    if not _images(library) or not Path(calibration).is_file():
+        return None
+    qs = qualities(library)
+    return {"library": str(library), "calibration": str(calibration), "qualities": qs,
+            "kind": "video" if "video" in qs else "pictures"}
+
+
+def own_videos(folder):
+    """A friend's own mouth videos waiting to become their mouth pack: <friend>/MeYouTalk Video/*.mp4 (put there by
+    hand, named like the 37 base videos). {"count", "missing": [names]} or None."""
+    d = Path(folder) / VIDEO_FOLDER
+    have = {p.stem for p in d.glob("*.mp4")} if d.is_dir() else set()
+    if not have:
+        return None
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "MeYouTalk"))
+    try:
+        from video_mouths import STEMS
+    except Exception:                                # the engine isn't there: count what's there
+        return {"count": len(have), "missing": []}
+    return {"count": len(have & set(STEMS)), "missing": [s for s in STEMS if s not in have]}
+
+
+def all_packs(root, friends):
+    """Every mouth pack on this computer that could be placed on an idle video: each friend's own (friends:
+    [(id, name, folder)]) and the ones in the engine folder. [{"id", "owner", ...pack_info}]."""
+    out = []
+    for cid, name, folder in friends:
+        lib = Path(folder) / "lipsync-library"
+        info = pack_info(lib, lib / "avatar-calibration.json")
+        if info:
+            out.append({"id": f"friend:{cid}", "owner": name, **info})
+    if root:
+        for cal, lib in _candidates(root):
+            info = pack_info(lib, cal)
+            if info:
+                out.append({"id": f"engine:{lib.name}", "owner": lib.name, **info})
+    return out

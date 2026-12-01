@@ -1333,3 +1333,67 @@ Identity and About you use a one-line-each form.
   examples/Julie and examples/Sue: an example photo and idle video each; docs/media: their previews and the hero
   image (the demo's YouTube thumbnail, linking to it). GitData/ and Sue/ are ignored. GitHub gets one clean commit
   (no earlier history).
+
+### v2.9.0 — MeYouTalk Video quality; Sue as a second starter; mouth packs travel with a friend (2026-11-29)
+- MeYouTalk *Video* quality: the mouth is drawn from 37 short mouth-transition videos of the friend's own lips and
+  jaw (MeYouTalk/VIDEO_MOUTHS.md), with crossfades where two sounds meet, motion blur on quick movements and a
+  big blend that reaches the jaw and cheeks. Packs can be built from the videos (make_video_pack.py) and the still
+  shapes taken from them (mids_from_videos.py).
+- Shipped defaults are the owner's tuned settings: MeYouTalk with Video quality (a friend without a pack still
+  uses MuseTalk, and the quality is capped to what the pack has), lip-sync batch 8, full screen, dark mode. Mouth
+  looks for a new friend are the ones tuned by hand on Sue, without her placement (blend offset, mouth position):
+  MeYouTalk a big soft oval (0.75 x 0.6, falloff 0.2 / 0.15), blur strength 15, blur edge 0.2; MuseTalk a narrow
+  oval (width 0.36), mouth size 1.1, sharpen 1, saturation 1.14, brightness +10. Timing: MuseTalk -300 ms,
+  MeYouTalk 0 ms.
+- Starter Sue next to Poppy: Poppy shows emotion videos, Sue shows Video quality (no emotion videos; her idle
+  video carries its ComfyUI workflow). Both arrive on the first start; Poppy greets. Starter Poppy keeps the
+  automatic MeYouTalk blend (her picture pack shows her first frame outside the mouth: a light patch on her nose
+  with the big blend).
+- Sharing: a friend file now holds the MeYouTalk mouth pack made for their idle video (calibration, pictures,
+  mouth videos; not the pack's work files) and their MeYouTalk mouth look (it was left out before). Import has a
+  new part, **Idle video & mouth**: only the idle video, its looks and the pack, keeping the emotion videos,
+  emotions and memories. *Emotions & videos* brings the pack too.
+- Full screen: captions beside the video hold the whole reply in smaller text; links and tooltips no longer pop
+  up separate windows over the full-screen video. MuseTalk steps its mouth frame rate down (20 / 15 / 12) when
+  the card can't keep up, instead of stopping a few seconds into a reply.
+- Start fresh's message names the friend's own data\old_<date> folder.
+
+### v2.9.1 — a mouth pack on a new idle video; Contents; the emotion after talking (2026-11-30)
+- A mouth pack is no longer lost when the idle video changes (same face, another file: it was tied to the file's
+  SHA-256). Settings shows *placed on another idle video*, starts the dots where the mouth was, and *Use this
+  mouth pack here* (or Update lip-sync) re-places it in seconds. Each idle video's placement is kept
+  (`avatar-calibration.for-<sha>.json` beside the current one), so switching back finds it; exports carry the
+  placement for the idle video in use.
+- **Mouth pack to use**: any friend's pack, or one that comes with MeYouTalk, can be placed on this friend (a copy;
+  their own pack is kept as `lipsync-library.old-<time>`; the blend starts on Automatic). Tried: Sue's video mouths
+  on Poppy's idle work at Video quality (renders/poppy_with_sue_mouths.jpg), best with the Automatic blend.
+- Settings → **Contents** in the header: every section and box; a click opens it (and the boxes it sits in) and
+  scrolls to it. Open boxes are remembered on this computer.
+- Emotions → **After talking, show how they feel**: the current emotion's video plays once after a reply, then
+  idle; listening, thinking or talking end it as usual. Per friend (`emotion_after_talk`), on for starter Poppy.
+
+### v2.9.2 — a mouth pack from your own mouth videos (2026-12-01)
+- `examples/Mouth videos/`: the two ComfyUI workflows (inside the videos) and all prompts Sue's 37 mouth videos were
+  made with, and the steps. The README shows Sue talking (`docs/media/sue-talking.gif`).
+- Put the 37 mouth videos in `characters\<friend>\MeYouTalk Video\` (Settings: *Open their MeYouTalk Video
+  folder*): *Mouth pack to use* offers *Their own mouth videos (n of 37)*, and *Make the pack from these videos*
+  (or Update lip-sync) builds the pack in under a minute: `make_video_pack.py` without pictures (the 13 stills
+  from the videos' frames, `STILL_FRAMES`), placed at the dots, then `mids_from_videos.py --full` (all 23 shapes
+  from the recordings). The videos move into the pack; any earlier pack is kept (`.old-<time>`). Missing videos
+  are listed first; the 13 the stills need must be there (a clear error otherwise, nothing changed).
+- *Save their face for mouth videos*: the idle video's first frame cropped to the base framing (512 x 512, lips
+  level, centre 257,248, 154 px wide) from the dots: `characters\<friend>\mouth-video-face.png`, the start
+  picture for making the videos.
+- The emotion video played once after talking now has its sound (if *Play the emotion videos' sound* is on);
+  it was muted, as the sound only played while listening.
+- Thinking sounds (and speech): the idle frame each mouth chunk is drawn on is the one on screen when its mouth
+  frames are SEEN (the sound's start + lip offset + the sound output's delay), not the sound's start. The mouth
+  layer is a whole picture of that frame, so the gap showed as ghosted eyes and doubled blinks as it faded in and
+  out, worst on the short thinking sounds and on speakers / a TV with a bigger delay. Measured here: 2-3 frames
+  behind before, about 0-1 after.
+- A reply that reaches *Max reply tokens* stops mid-sentence: that unfinished last sentence is no longer said
+  (it sounded like the voice being cut off); `stream_chat(info=)` reports Ollama's done_reason "length".
+- Barge-in fades the voice out over 150 ms (was 50 ms).
+- Mouth videos of another size than 512 x 512 (the same framing) are scaled to it when they load.
+- Docs: User Guide *Your own mouth videos*, `examples/Mouth videos/README.md` (the example video with its
+  ComfyUI workflow), README step 5, VIDEO_MOUTHS.md.

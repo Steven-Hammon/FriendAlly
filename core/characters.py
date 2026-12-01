@@ -241,7 +241,7 @@ class Characters:
             if t is not None and path != "character":
                 _set(over, path, copy.deepcopy(t))
         over["character"] = {k: copy.deepcopy(v) for k, v in (tpl.get("character") or {}).items()
-                             if k in ("emotion_fade_ms", "emotion_hold_s")}
+                             if k in ("emotion_fade_ms", "emotion_hold_s", "emotion_after_talk")}
         over["character"].update({"name": name, "identity_file": "identity.md",
                                   "avatar": "avatar" + placeholder.suffix})
         shutil.copy(placeholder, f / ("avatar" + placeholder.suffix))

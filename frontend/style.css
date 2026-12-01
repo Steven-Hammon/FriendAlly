@@ -52,6 +52,7 @@ header {
   display: flex; justify-content: space-between; align-items: center;
   padding: 12px 16px 4px; position: relative; z-index: 1;
 }
+a[data-href] { cursor: pointer; }
 #name { font-weight: 600; font-size: 18px; letter-spacing: .2px; color: var(--ink); text-decoration: none; }
 #name::after { content: " ▾"; font-size: 12px; color: var(--muted); }
 #status { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; }
@@ -186,5 +187,7 @@ body.full.side #type-input { height: 150px; border-radius: 16px; white-space: pr
 body.full.side #captions { left: 24px; bottom: 192px; transform: none; width: var(--side-w); max-width: none;
   text-align: left; }
 body.full.side.ui-hidden #captions { bottom: 192px; }
-body.full.side #cap-friend { font-size: 22px; line-height: 1.35; }
-body.full.side #cap-user { font-size: 16px; margin-bottom: 6px; }
+body.full.side #cap-friend { font-size: 16.5px; line-height: 1.4; max-height: calc(100vh - 300px); overflow-y: auto;
+  scrollbar-width: none; }
+body.full.side #cap-user { font-size: 12px; margin-bottom: 6px; }
+body.full.side #cap-friend.long { -webkit-mask-image: linear-gradient(transparent, #000 3em); mask-image: linear-gradient(transparent, #000 3em); }

@@ -1,0 +1,489 @@
+==============================
+Prompts to get all the mouth shapes. 
+==============================
+
+[0.00s] The video starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Only her mouth talks. 
+
+[0.10s] The video loops and ends smoothly, perfectly aligning at the exact composition of <Picture 2>.
+
+Audio: Overhead Boom Microphone Raw Dialogue: Silence except the girl slowly says in a monotone neutral relaxed tone, "Fee. Fi. Fo. Fum. Food. For. Far. Fat. Fem." 
+
+==============================
+
+[0.00s] The video starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Only her mouth talks. 
+
+[0.10s] The video loops and ends smoothly, perfectly aligning at the exact composition of <Picture 2>.
+
+Audio: Overhead Boom Microphone Raw Dialogue: Silence except the girl slowly says in a monotone neutral relaxed tone, "Thee, The, thin, thesis, think. Though, Thoon, thought, thoke, thon." 
+
+
+==============================
+
+[0.00s] The video starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Only her mouth talks. 
+
+[0.10s] The video loops and ends smoothly, perfectly aligning at the exact composition of <Picture 2>.
+
+Audio: Overhead Boom Microphone Raw Dialogue: Silence except the girl slowly says in a monotone neutral relaxed tone, "Goon. Goop. Goal. Goat. Ghoul. Gay. Gill. Get. Gile. Gall. Geek." 
+
+
+==============================
+
+[0.00s] The video starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Only her mouth talks. 
+
+[0.10s] The video loops and ends smoothly, perfectly aligning at the exact composition of <Picture 2>.
+
+Audio: Overhead Boom Microphone Raw Dialogue: Silence except the girl slowly says in a monotone neutral relaxed tone, "Chee. Choo. Thee. Though. Thin. Thoo. We. Woah."
+
+
+==============================
+
+[0.00s] The video starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Only her mouth talks. 
+
+[0.10s] The video loops and ends smoothly, perfectly aligning at the exact composition of <Picture 2>.
+
+Audio: Overhead Boom Microphone Raw Dialogue: Silence except the girl slowly says in a monotone neutral relaxed tone, "Tea. Too. Dee. Doo. Lee. Lou. Yee. You."
+
+
+==============================
+
+[0.00s] The video starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Only her mouth talks. 
+
+[0.10s] The video loops and ends smoothly, perfectly aligning at the exact composition of <Picture 2>.
+
+Audio: Overhead Boom Microphone Raw Dialogue: Silence except the girl slowly says in a monotone neutral relaxed tone, "Ree. Roo. Geek. Goke. Key. Coke. Gay. Go."
+
+
+==============================
+
+[0.00s] The video starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Only her mouth talks. 
+
+[0.10s] The video loops and ends smoothly, perfectly aligning at the exact composition of <Picture 2>.
+
+Audio: Overhead Boom Microphone Raw Dialogue: Silence except the girl slowly says in a monotone neutral relaxed tone, "See. Sow. Zee. Zoe. Gee. Joe. She. Shoe."
+
+
+==============================
+
+[0.00s] The video starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, unable to blink through the entire video. Only her mouth talks. 
+
+[0.10s] The video loops and ends smoothly, perfectly aligning at the exact composition of <Picture 2>.
+
+Audio: Overhead Boom Microphone Raw Dialogue: Silence except the girl slowly says in a monotone neutral relaxed tone, "Ache. Ark. At. Eat. Ket. Eye. It. Oh. Who. Hut. Hurt."
+
+
+==============================
+
+[0.00s] The video starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Only her mouth talks. 
+
+[0.10s] The video loops and ends smoothly, perfectly aligning at the exact composition of <Picture 2>.
+
+Audio: Overhead Boom Microphone Raw Dialogue: Silence except the girl slowly says in a monotone neutral relaxed tone, "Me. Moo. Peep. Pop. Thin. Thong. Then. Though."
+
+
+==============================
+
+
+[0.00s] The video starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Only her mouth talks. 
+
+[0.10s] The video loops and ends smoothly, perfectly aligning at the exact composition of <Picture 2>.
+
+Audio: Overhead Boom Microphone Raw Dialogue: Silence except the girl slowly says in a monotone neutral relaxed tone, "Lee. Low. We. Woah. Yee. You. She. Shoo."
+
+
+
+==============================
+Prompts for Transitions
+==============================
+Neutral Ee shapes
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. A single consonant sound "j"
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. A single consonant sound "s"
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. A single consonant sound "w"
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. A single consonant sound "a"
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. A single consonant sound "ee"
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. A single consonant sound "ah"
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. A single consonant sound "ah"
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. A single consonant sound "ay"
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. A single consonant sound "m"
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. The sound is a fadeing "nn" sound
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. The mouth slowly relaxes into the neutral position.
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame. Tongue must move straight back as her jaw closes.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. The mouth slowly relaxes into the neutral position.
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame. Tongue must move straight back as her jaw closes.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. The mouth slowly relaxes into the neutral position.
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. The mouth slowly relaxes into the neutral position.
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. The mouth slowly relaxes into the neutral position.
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. The mouth slowly relaxes into the neutral position.
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. The mouth slowly relaxes into the neutral position.
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. The mouth slowly relaxes into the neutral position.
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. The mouth slowly relaxes into the neutral position.
+
+
+
+==============================
+Neutral Oh shapes
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. 
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves from [0.00s] <Picture 1> as a single "ch" consonant shape straight to a neutral expression [0.02s] <Picture 2>
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. 
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. "fe"
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. 
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. "j"
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. "g"
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. "s"
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. A single consonant sound "w"
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. A single consonant sound "ah"
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. A single consonant sound "ur"
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. A single consonant sound "oh"
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. A single consonant sound "o"
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. A single consonant sound "m"
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. A single consonant sound "nnnn"
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame. Tongue must move straight back as her jaw closes.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. The mouth slowly relaxes into the neutral position.
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame. Tongue must move straight back as her jaw closes.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. The mouth slowly relaxes into the neutral position.
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. The mouth slowly relaxes into the neutral position.
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. The mouth slowly relaxes into the neutral position.
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. The mouth slowly relaxes into the neutral position.
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. The mouth slowly relaxes into the neutral position.
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. The mouth slowly relaxes into the neutral position.
+
+
+
+==============================
+
+The video is a section of a sentence. It starts exactly as shown in <Picture 1>, maintaining the identical composition, extreme closeup shot for the entire shot. Static camera shot. The girl is a life-like robot with human-like skin, unable to move her head, eyes open through the entire video. Keep the face, camera angle, lighting, and expression identical. Perfect Teeth.
+
+Make the transition very smooth, linear, very gradual, and highly realistic, as she naturally transitions between the first frame and the last frame.
+
+Extreme slow motion. Only the mouth moves directly from [0.00s] <Picture 1> to a neutral expression [0.02s] <Picture 2>. The mouth slowly relaxes into the neutral position.
+
+
+
+==============================
+

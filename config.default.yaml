@@ -1,6 +1,9 @@
 # FriendAlly's default settings. Don't edit this file: your own settings are in config.yaml (made from
 # this one on the first start, and changed by Settings). New options added here in later versions
 # show up in your config.yaml by themselves.
+app:
+  fullscreen: true
+  theme: dark
 server:
   host: 127.0.0.1
   port: 8765
@@ -135,15 +138,15 @@ avatar:
   idle_frames: 97
 lipsync:
   enabled: true
-  engine: musetalk
+  engine: meyoutalk             # MuseTalk is used instead for a friend with no MeYouTalk mouth pack
   meyoutalk:
     root: ''
-    quality: standard
+    quality: video              # the best the friend's pack has (standard when it has no mouth videos)
     offset_ms: 0
   port: 8766
   decoder: fast
-  batch: 16
-  offset_ms: -300
+  batch: 8
+  offset_ms: -300               # MuseTalk only (its mouth runs behind the audio); MeYouTalk uses meyoutalk.offset_ms
   fps: 0
   advanced:
     upscale: lanczos

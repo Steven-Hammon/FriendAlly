@@ -26,7 +26,7 @@ from fastapi import FastAPI, File, Form, UploadFile, WebSocket, WebSocketDisconn
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-VERSION = "2.8.0"
+VERSION = "2.9.2"
 ROOT = Path(__file__).parent
 os.chdir(ROOT)
 sys.path.insert(0, str(ROOT))
@@ -712,9 +712,13 @@ def open_window(url, fullscreen=None):
         # Behind a game or a movie the window keeps its normal speed (the browser slows hidden windows down: late
         # "hmm"s, and the microphone's sound passed on late while the game takes the processor).
         busy = ["--disable-background-timer-throttling", "--disable-renderer-backgrounding"]
+        # No video overlay planes: in full screen the browser hands the video to the graphics card as its own
+        # plane and switches back whenever something changes over it (the mouth layer, the loop); on some cards
+        # each switch blanks the whole screen for one frame (white or dark). Composited normally, it can't.
+        steady = ["--disable-direct-composition-video-overlays"]
         subprocess.Popen([exe, f"--app={url}", "--window-size=480,760", f"--user-data-dir={profile}",
                           "--autoplay-policy=no-user-gesture-required", "--no-first-run",
-                          "--disable-extensions", "--disable-sync", *QUIET_BROWSER, *busy, *flags, *cpu])
+                          "--disable-extensions", "--disable-sync", *QUIET_BROWSER, *busy, *steady, *flags, *cpu])
         WINDOW.update(url=url, browser=name)
         return
     import webbrowser
@@ -1452,7 +1456,7 @@ def keep_global(dest, src, path):
 
 
 SERVER_OWNED_CHARACTER_KEYS = ("avatar", "idle", "idle_file", "emotion_videos", "sleep_video", "emotion_fade_ms",
-                               "emotion_hold_s", "emotion_sound", "emotion_volume")
+                               "emotion_hold_s", "emotion_sound", "emotion_volume", "emotion_after_talk")
 
 
 @app.post("/api/settings")
@@ -1878,13 +1882,25 @@ def start_exit_cleanup():
 
 
 async def free_gpu():
+    """Before a big graphics-card job (a mouth pack, an idle video): unload Ollama's models, the voice and a
+    hearing model on the card (Whisper). Even small ones matter on a 12 GB card: with them loaded a mouth pack filled the card and
+    Windows swapped it to system memory (~3.5 min a shape instead of under one)."""
     for m in ollama_models():
         await A.llm.unload(m)
-    if getattr(A.tts, "kind", "") in ("design", "clone"):   # a Qwen voice holds 3-5 GB
-        import gc, torch
-        A.tts = None
-        gc.collect()
-        torch.cuda.empty_cache()
+    import gc, torch
+    A.tts = None                                    # a Qwen voice holds 3-5 GB, Kokoro ~0.5
+    if type(A.stt).__name__ == "WhisperSTT" and getattr(A.stt, "device", "cuda") != "cpu":
+        A.stt = None                                # Whisper on the card (restore_gpu reloads it); Phonon and
+                                                    # Ollama's ASR use none, and reloading Phonon isn't needed
+    gc.collect()
+    torch.cuda.empty_cache()
+
+
+def hearing_cfg():
+    stt_cfg = A.cfg["stt"]
+    if stt_cfg.get("backend") == "phonon" and not phonon_install.installed():
+        stt_cfg = {**stt_cfg, "backend": "ollama-asr"}
+    return stt_cfg
 
 
 async def restore_gpu():
@@ -1892,6 +1908,11 @@ async def restore_gpu():
     if A.tts is None:
         A.tts = await loop.run_in_executor(None, make_voice, A.cfg["tts"])
         A.apply_voice()
+    if A.stt is None:
+        try:
+            A.stt = await loop.run_in_executor(None, make_stt, hearing_cfg(), A.llm.host)
+        except Exception as e:
+            log.warning("couldn't reload the hearing model: %s", e)
     for m in {A.cfg["llm"]["model"], A.cfg["subconscious"]["model"]}:
         asyncio.create_task(A.llm.warm(m))
     await loop.run_in_executor(None, warm_stt)
@@ -1999,11 +2020,22 @@ def meyou_status():
     video = A.chars.idle_path(A.char_id) if A.char_id else None
     pack = meyoutalk.find_pack(root, A.chars.folder(A.char_id), video) if (root and video) else None
     own = A.chars.folder(A.char_id) / "lipsync-library" if A.char_id else None
+    packs = meyou_packs(root) if A.char_id else []
+    using = Path(pack["library"]).resolve() if pack else None
+    for p_ in packs:
+        p_["current"] = using is not None and Path(p_["library"]).resolve() == using
+        p_.pop("library"), p_.pop("calibration")
     return {"engine": bool(root) and meyoutalk.installed(root), "model_ready": meyou_model_ready(root),
+            "packs": packs, "other_video": bool(not pack and own and (own / "avatar-calibration.json").exists()),
+            "other_corners": meyoutalk.pack_corners(own / "avatar-calibration.json") if not pack and own else None,
+            "other_size": meyoutalk.pack_size(own / "avatar-calibration.json") if not pack and own else 1.0,
             "model_gb": MEYOU_MODEL_GB,
             "video": video.name if video else None, "pack": (pack or {}).get("name"),
             "corners": meyoutalk.pack_corners(pack["calibration"]) if pack else None,
+            "size": meyoutalk.pack_size(pack["calibration"]) if pack else 1.0,
             "own_pack": bool(own and (own / "images" / "manifest.json").exists()),
+            "own_videos": meyoutalk.own_videos(A.chars.folder(A.char_id)) if A.char_id else None,
+            "videos_folder": str(Path("characters", A.char_id, meyoutalk.VIDEO_FOLDER)) if A.char_id else None,
             "sheet": bool(own and (own / "mouths.png").exists()), "job": MEYOU_JOB,
             "ram_gb": round(psutil.virtual_memory().total / 2**30),
             "free_gb": round(shutil.disk_usage(root or ROOT).free / 1e9) if (root or ROOT).exists() else None}
@@ -2103,11 +2135,8 @@ async def meyou_job(cid, video, root, body):
         result = await meyou_run(args, root)
         if result.get("error"):
             raise RuntimeError(result["error"])
-        own = folder / "lipsync-library"
-        if own.exists():                                 # the previous pack is kept beside it, not deleted
-            old = folder / f"lipsync-library.old-{time.strftime('%Y%m%d-%H%M%S')}"
-            own.rename(old)
-        new.rename(own)
+        MEYOU_JOB.update(stage="Putting the new mouth pack in place", pct=99)
+        await meyou_install_pack(folder, new, body)
         MEYOU_JOB.update(done=True, stage="Ready", pct=100)
         TRACE("MEYOUTALK", f"mouth pack made for {cid}", seconds=round(time.monotonic() - started))
     except Exception as e:
@@ -2119,38 +2148,257 @@ async def meyou_job(cid, video, root, body):
         asyncio.create_task(restart_lipsync_after_job())
 
 
+VIDEO_KEYS = ("video_to_reference", "video_crop")       # how the pack's mouth videos sit on its canvas
+
+
+async def meyou_install_pack(folder, new, body):
+    """The finished pack (lipsync-library.new) becomes the friend's lipsync-library; the previous one is kept beside
+    it as lipsync-library.old-<time>. The made pack has only pictures, so the previous pack's mouth videos (and how
+    they sit on the canvas) come along, and the Mouth size it was made at is remembered. Windows refuses to rename
+    a folder something has open (a File Explorer window in it, a virus scan): it's tried for a while, then the
+    files are moved one by one. If even that fails the new pack is kept (lipsync-library.made-<time>), never lost."""
+    own = folder / "lipsync-library"
+    stamp = time.strftime('%Y%m%d-%H%M%S')
+    if own.exists() and body.get("keep_videos", True):   # not for a pack taken from someone else
+        videos = meyoutalk.video_folder(own)
+        if videos and not meyoutalk.video_folder(new):
+            shutil.copytree(videos, new / meyoutalk.VIDEO_FOLDER)
+            old_cal = json.loads((own / "avatar-calibration.json").read_text(encoding="utf-8-sig"))
+            cal_path = new / "avatar-calibration.json"
+            cal = json.loads(cal_path.read_text(encoding="utf-8-sig"))
+            cal.update({k: old_cal[k] for k in VIDEO_KEYS if k in old_cal and k not in cal})
+            cal_path.write_text(json.dumps(cal, indent=2), encoding="utf-8")
+    try:
+        size = min(max(float(body.get("size", 1.0)), 0.6), 1.6)
+    except (TypeError, ValueError):
+        size = 1.0
+    cal_path = new / "avatar-calibration.json"
+    cal = json.loads(cal_path.read_text(encoding="utf-8-sig"))
+    cal["mouth_size"] = round(size, 3)
+    cal_path.write_text(json.dumps(cal, indent=2), encoding="utf-8")
+
+    async def rename(src, dst, tries=15):
+        for i in range(tries):
+            try:
+                src.rename(dst)
+                return True
+            except PermissionError:
+                await asyncio.sleep(1 + i // 5)
+        return False
+
+    async def move_contents(src, dst):                 # one item at a time (works when only a folder is held)
+        dst.mkdir(exist_ok=True)
+        moved = []
+        for item in list(src.iterdir()):
+            if not await rename(item, dst / item.name, tries=5):
+                for name in reversed(moved):         # all or nothing: never leave a pack half-moved
+                    await rename(dst / name, src / name)
+                if not any(dst.iterdir()):
+                    dst.rmdir()
+                return False
+            moved.append(item.name)
+        return True
+
+    if own.exists():
+        old = folder / f"lipsync-library.old-{stamp}"
+        if not await rename(own, old) and not await move_contents(own, old):
+            kept = folder / f"lipsync-library.made-{stamp}"
+            await rename(new, kept)
+            raise RuntimeError(f"Windows wouldn't let FriendAlly move the old mouth pack out of the way (something "
+                               f"has it open: close any File Explorer window showing it, then try again). The new "
+                               f"pack is safe in {kept.name}.")
+    if not await rename(new, own) and not await move_contents(new, own):
+        raise RuntimeError(f"Windows wouldn't let FriendAlly put the new mouth pack in place (something has it "
+                           f"open). It's in {new.name}: close any File Explorer window showing it and try again.")
+    if new.exists():
+        shutil.rmtree(new, ignore_errors=True)        # emptied by move_contents
+
+
+def meyou_packs(root=None):
+    """Every mouth pack on this computer (each friend's own, then MeYouTalk's), the active friend's first."""
+    friends = sorted(((f["id"], f["name"], A.chars.folder(f["id"])) for f in A.chars.listing(A.char_id)),
+                     key=lambda f: f[0] != A.char_id)
+    out = meyoutalk.all_packs(root or meyou_root(), friends)
+    vids = meyoutalk.own_videos(A.chars.folder(A.char_id)) if A.char_id else None
+    if vids:                                         # their own mouth videos, not a pack yet
+        out.insert(0, {"id": f"videos:{A.char_id}", "owner": "", "kind": "video", "qualities": ["standard", "transitions", "video"],
+                       "library": str(A.chars.folder(A.char_id) / meyoutalk.VIDEO_FOLDER), "calibration": "",
+                       "videos": vids})
+    for p_ in out:
+        if p_["id"].startswith("videos:"):
+            p_["own"], p_["name"] = False, f"Their own mouth videos ({p_['videos']['count']} of 37)"
+            continue
+        p_["own"] = p_["id"] == f"friend:{A.char_id}"
+        p_["name"] = ("Their own mouth pack" if p_["own"] else f"{p_['owner']}'s mouth pack"
+                      if p_["id"].startswith("friend:") else f"MeYouTalk's {p_['owner']}")
+    return out
+
+
 @app.post("/api/meyou/place")
 async def meyou_place(body: dict):
     """Move / resize the friend's mouth pack: re-place it at these lip corners ({corners: [[x, y], [x, y]]}) without
     remaking its shapes. A pack that came with MeYouTalk is copied into the friend's folder first."""
+    out = await meyou_place_pack(body)
+    if out.get("error"):
+        return JSONResponse({"error": out["error"]}, out.get("status", 400))
+    asyncio.create_task(load_lips())
+    return out
+
+
+async def meyou_place_pack(body):
+    """Re-place the friend's pack at body["corners"] (already at body["size"], the Mouth size slider, which is kept
+    in the calibration so Settings shows it again). {"ok", "corners", "size"} or {"error", "status"}; doesn't reload."""
     if MEYOU_JOB["running"]:
-        return JSONResponse({"error": "a mouth pack is being made"}, 409)
+        return {"error": "a mouth pack is being made", "status": 409}
     root, video = meyou_root(), A.chars.idle_path(A.char_id) if A.char_id else None
-    pack = meyoutalk.find_pack(root, A.chars.folder(A.char_id), video) if (root and video) else None
-    if not pack:
-        return JSONResponse({"error": "this friend has no mouth pack yet: make one first"}, 400)
+    if not root or video is None:
+        return {"error": "MeYouTalk or the idle video is missing"}
+    own = A.chars.folder(A.char_id) / "lipsync-library"
+    pack = meyoutalk.find_pack(root, A.chars.folder(A.char_id), video)
+    source = body.get("source") or ""
+    from_videos = source == f"videos:{A.char_id}"
+    if from_videos:                                  # their own mouth videos: made into a pack below
+        if not meyoutalk.own_videos(A.chars.folder(A.char_id)):
+            return {"error": "there are no mouth videos in their MeYouTalk Video folder any more"}
+    elif source and source != f"friend:{A.char_id}":  # another friend's pack, or one that comes with MeYouTalk
+        pack = next((p_ for p_ in meyou_packs(root) if p_["id"] == source), None)
+        if not pack:
+            return {"error": "that mouth pack isn't there any more"}
+    elif not pack or source:                         # their own pack (placed on another idle video until now)
+        info = meyoutalk.pack_info(own, own / "avatar-calibration.json")
+        if not info:
+            return {"error": "this friend has no mouth pack yet: make one first"}
+        pack = pack if pack and Path(pack["library"]).resolve() == own.resolve() else info
     try:
         c = body["corners"]
         if not (len(c) == 2 and all(len(p) == 2 for p in c) and float(c[1][0]) - float(c[0][0]) > 5):
             raise ValueError
     except Exception:
-        return JSONResponse({"error": "set the two lip corners (red on the left, blue on the right)"}, 400)
-    own = A.chars.folder(A.char_id) / "lipsync-library"
-    lib, base = Path(pack["library"]), Path(pack["calibration"])
-    if lib != own:                                   # MeYouTalk's own pack: this friend gets a copy to adjust
-        shutil.copytree(lib / "images" if (lib / "images").is_dir() else lib, own / "images", dirs_exist_ok=True)
+        return {"error": "set the two lip corners (red on the left, blue on the right)"}
+    try:
+        size = min(max(float(body.get("size", 1.0)), 0.6), 1.6)
+    except (TypeError, ValueError):
+        size = 1.0
+    tmp = None
+    if from_videos:                                  # the pictures from the videos, then placed at the dots below
+        inbox = A.chars.folder(A.char_id) / meyoutalk.VIDEO_FOLDER
+        tmp = A.chars.folder(A.char_id) / "lipsync-library.new"
+        shutil.rmtree(tmp, ignore_errors=True)
+        made = await meyou_run([str(root / "image_creator" / "make_video_pack.py"), "--idle", str(video),
+                                "--videos", str(inbox), "--out", str(tmp), "--name", A.char_id], root)
+        if made.get("error"):
+            shutil.rmtree(tmp, ignore_errors=True)
+            return {"error": made["error"]}
+        shutil.copy2(tmp / "avatar-calibration.json", tmp / "avatar-calibration.source.json")
+        lib, base = tmp, tmp / "avatar-calibration.source.json"
+    else:
+        lib, base = Path(pack["library"]), Path(pack["calibration"])
+    if from_videos:
+        out_dir = tmp
+    elif lib.resolve() != own.resolve():             # someone else's pack: this friend gets their own copy
+        tmp = A.chars.folder(A.char_id) / "lipsync-library.new"
+        shutil.rmtree(tmp, ignore_errors=True)
+        shutil.copytree(lib / "images" if (lib / "images").is_dir() else lib, tmp / "images",
+                        ignore=shutil.ignore_patterns(meyoutalk.VIDEO_FOLDER))
         if (lib / "mouths.png").exists():
-            shutil.copy2(lib / "mouths.png", own / "mouths.png")
+            shutil.copy2(lib / "mouths.png", tmp / "mouths.png")
+        if meyoutalk.video_folder(lib):
+            shutil.copytree(meyoutalk.video_folder(lib), tmp / meyoutalk.VIDEO_FOLDER)
+        shutil.copy2(base, tmp / "avatar-calibration.source.json")
+        base, out_dir = tmp / "avatar-calibration.source.json", tmp
     else:
         shutil.copy2(base, own / "avatar-calibration.previous.json")
-    out = await meyou_run([str(root / "image_creator" / "create_pack.py"), "--video", str(video), "--out", str(own),
+        out_dir = own
+    vsha = meyoutalk.video_hash(video)
+    main = out_dir / "avatar-calibration.json"
+    msha = json.loads(main.read_text(encoding="utf-8-sig")).get("video_sha256") if main.exists() else None
+    if msha and msha != vsha:                        # keep its placement on the other idle video for switching back
+        shutil.copy2(main, meyoutalk.side_calibration(out_dir, msha))
+    out = await meyou_run([str(root / "image_creator" / "create_pack.py"), "--video", str(video), "--out", str(out_dir),
                            "--corners", ",".join(str(round(float(v), 1)) for v in (c[0][0], c[0][1], c[1][0], c[1][1])),
                            "--calibrate-only", "--base-calibration", str(base)], root)
     if out.get("error"):
-        return JSONResponse({"error": out["error"]}, 400)
-    TRACE("MEYOUTALK", f"mouth re-placed for {A.char_id} at {c}")
-    asyncio.create_task(load_lips())
-    return {"ok": True, "corners": meyoutalk.pack_corners(own / "avatar-calibration.json")}
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
+        return {"error": out["error"]}
+    cal_path = out_dir / "avatar-calibration.json"
+    cal = json.loads(cal_path.read_text(encoding="utf-8-sig"))
+    cal["mouth_size"] = round(size, 3)
+    cal_path.write_text(json.dumps(cal, indent=2), encoding="utf-8")
+    meyoutalk.side_calibration(out_dir, vsha).unlink(missing_ok=True)   # the current one is avatar-calibration.json
+    if from_videos:                                  # all 23 shapes from the recordings, lined up and colour-matched
+        mids = await meyou_run([str(root / "image_creator" / "mids_from_videos.py"), "--pack", str(tmp), "--full"], root)
+        if mids.get("error"):
+            shutil.rmtree(tmp, ignore_errors=True)
+            return {"error": mids["error"]}
+    if tmp:
+        (tmp / "avatar-calibration.source.json").unlink(missing_ok=True)
+        try:                                         # their own earlier pack is kept beside it (old-<time>)
+            await meyou_install_pack(A.chars.folder(A.char_id), tmp, {"size": size, "keep_videos": False})
+        except Exception as e:
+            return {"error": str(e)}
+        mlook = video.with_name(video.stem + ".meyoutalk.look.json")
+        if not mlook.exists() and not from_videos:   # another face: a big blend would bring their nose and cheeks
+            mlook.write_text(json.dumps({**MEYOU_LOOK_DEFAULTS, "area": "auto"}, indent=1), encoding="utf-8")
+        if from_videos:                              # the videos are in the pack now: moved, not copied
+            from_dir = A.chars.folder(A.char_id) / meyoutalk.VIDEO_FOLDER
+            for f in from_dir.glob("*.mp4"):
+                if (own / meyoutalk.VIDEO_FOLDER / f.name).is_file():
+                    f.unlink(missing_ok=True)
+            try:
+                from_dir.rmdir()                     # only if nothing else is in it
+            except OSError:
+                pass
+    cal_path = own / "avatar-calibration.json"
+    TRACE("MEYOUTALK", f"mouth re-placed for {A.char_id} at {c}, size {size:.2f}")
+    return {"ok": True, "corners": meyoutalk.pack_corners(cal_path), "size": round(size, 3)}
+
+
+@app.post("/api/meyou/videos/open")
+def meyou_videos_open():
+    """Make and show the friend's MeYouTalk Video folder (their own 37 mouth videos go in it)."""
+    if not A.char_id:
+        return JSONResponse({"error": "no friend"}, 400)
+    d = A.chars.folder(A.char_id) / meyoutalk.VIDEO_FOLDER
+    d.mkdir(exist_ok=True)
+    if sys.platform == "win32":
+        os.startfile(str(d))
+    return {"ok": True, "folder": str(d)}
+
+
+@app.post("/api/meyou/face")
+def meyou_face(body: dict):
+    """The idle video's first frame cropped to the base mouth videos' framing (512 x 512, the lips' corners where the
+    base set has them: centre 257, 248, 154 px apart, level), saved as <friend>/mouth-video-face.png: the picture
+    to make their own mouth videos from."""
+    import cv2
+    import numpy as np
+    video = A.chars.idle_path(A.char_id) if A.char_id else None
+    try:
+        (x0, y0), (x1, y1) = [(float(p[0]), float(p[1])) for p in body["corners"]]
+        if x1 - x0 < 6:
+            raise ValueError
+    except Exception:
+        return JSONResponse({"error": "set the two lip corners (red on the left, blue on the right)"}, 400)
+    if video is None:
+        return JSONResponse({"error": "no idle video"}, 400)
+    cap = cv2.VideoCapture(str(video))
+    ok, frame = cap.read()
+    cap.release()
+    if not ok:
+        return JSONResponse({"error": "couldn't read the idle video"}, 400)
+    s = 154.0 / float(np.hypot(x1 - x0, y1 - y0))                 # the base set: lips 154 px wide, centre (257, 248)
+    a = -np.arctan2(y1 - y0, x1 - x0)                              # and level
+    c, n = s * np.cos(a), s * np.sin(a)
+    mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+    m = np.array([[c, -n, 257 - (c * mx - n * my)], [n, c, 248 - (n * mx + c * my)]])
+    face = cv2.warpAffine(frame, m, (512, 512), flags=cv2.INTER_CUBIC if s > 1 else cv2.INTER_AREA,
+                          borderMode=cv2.BORDER_REPLICATE)
+    out = A.chars.folder(A.char_id) / "mouth-video-face.png"
+    cv2.imwrite(str(out), face)
+    if sys.platform == "win32":
+        subprocess.Popen(["explorer", "/select,", str(out)])
+    return {"ok": True, "file": str(out), "scale": round(s, 3)}
 
 
 @app.post("/api/meyou/make")
@@ -2283,13 +2531,23 @@ def _probe(path):
 
 
 # ---- mouth look: per-video grading / blend settings (avatar_studio/mouth_look.py), live preview -----------
-# MeYouTalk's own look (its engine's defaults): no zone / mouth size (it uses its calibration), neutral colour.
+# MeYouTalk's own look (its engine's defaults), tuned by hand for Sue's videos and pictures, without her placement
+# (blend offset, mouth dx / dy): no zone (it uses its calibration), neutral colour, a big soft oval that reaches
+# the jaw and cheeks (Video quality's whole-face videos blend in there; pictures are limited to their own crop).
 # Its dissolve (MeYouTalk's mouth_library.frame_dissolve): a new mouth fades in over its own length in frames, up
 # to dissolve_frames, with dissolve_ghost of the previous mouth left on the last fade frame.
 MEYOU_LOOK_DEFAULTS = {**MOUTH_LOOK_DEFAULTS, "zone": None, "mouth_size": 1.0, "brightness": 0.0, "contrast": 1.0,
-                       "saturation": 1.0, "sharpen": 0.0, "opacity": 1.0, "area": "auto",
-                       "dissolve_frames": 3, "dissolve_ghost": 0.1}
-MEYOU_LOOK_RANGES = {**MOUTH_LOOK_RANGES, "dissolve_frames": (0, 8), "dissolve_ghost": (0.0, 0.9)}
+                       "saturation": 1.0, "sharpen": 0.0, "opacity": 1.0, "area": "custom",
+                       "size_x": 0.75, "size_y": 0.6, "falloff_x": 0.2, "falloff_y": 0.15, "offset_x": 0.0,
+                       "offset_y": 0.0, "roundness": 0.8, "mouth_dx": 0.0, "mouth_dy": 0.0, "keep_in_face": True,
+                       "dissolve_frames": 3, "dissolve_ghost": 0.1,
+                       # Video quality (MeYouTalk's video_mouths): the crossfade where two sounds meet on their
+                       # neutral-facing sides, and the up/down motion blur of the lower mouth on quick movements.
+                       "video_fade_frames": 2, "motion_blur": True, "blur_strength": 15.0, "blur_frame_cap": 2,
+                       "blur_y": 0.47, "blur_feather": 0.2}
+MEYOU_LOOK_RANGES = {**MOUTH_LOOK_RANGES, "dissolve_frames": (0, 8), "dissolve_ghost": (0.0, 0.9),
+                     "video_fade_frames": (0, 6), "blur_strength": (0.0, 32.0), "blur_frame_cap": (1, 6),
+                     "blur_y": (0.0, 1.0), "blur_feather": (0.0, 0.5)}
 
 
 def meyou_now():
@@ -2415,6 +2673,10 @@ async def restart_lipsync_now():
     await A.lipsync.stop()
     if lcfg.get("enabled", True):
         if not await A.lipsync.start():
+            if not A.lipsync.installed():
+                raise RuntimeError("MeYouTalk isn't installed" if A.lipsync.engine == "meyoutalk" else
+                                   "MuseTalk isn't installed on this computer (its models or .venv-video are "
+                                   "missing: run setup.bat)")
             raise RuntimeError("the lip-sync could not start (see the log)")
         LIP_JOB["stage"] = "preparing"
         await load_lips()
@@ -2478,6 +2740,13 @@ async def lips_update(body: dict):
     changed), or just the new colour / blend. Poll /api/lips/look until updating is false and the lips are ready."""
     if LIP_JOB["busy"]:
         return JSONResponse({"error": "the lip-sync is still updating; wait for it to finish"}, 409)
+    placed = False
+    chosen = (body.get("lipsync") or {}).get("engine", A.cfg.get("lipsync", {}).get("engine")) == "meyoutalk"
+    if isinstance(body.get("meyou_place"), dict) and chosen:   # the dots / Mouth size changed, or a pack placed here
+        out = await meyou_place_pack(body["meyou_place"])
+        if out.get("error"):
+            return JSONResponse({"error": "Moving the mouth didn't work: " + out["error"]}, out.get("status", 400))
+        placed = True
     new = copy.deepcopy(body.get("lipsync") or {})
     lcfg = A.global_cfg.setdefault("lipsync", {})
     old = {k: copy.deepcopy(lcfg.get(k)) for k in LIP_MODEL_KEYS}
@@ -2508,6 +2777,7 @@ async def lips_update(body: dict):
         look_file(video).write_text(json.dumps(look, indent=1), encoding="utf-8")
         prep = not meyou_now() and any(before.get(k, MOUTH_LOOK_DEFAULTS[k]) != look.get(k, MOUTH_LOOK_DEFAULTS[k])
                                        for k in MOUTH_PREP_KEYS)
+    prep = prep or placed                            # the moved mouth loads with the new calibration
     LIP_JOB.update(busy=True, error="", stage="restarting" if restart else "preparing" if prep else "applying")
     log.info("update lip-sync: %s", "restart with new settings" if restart else
              "re-prepare this video" if prep else "new colour / blend")
@@ -2527,7 +2797,7 @@ async def lips_update(body: dict):
             LIP_JOB.update(busy=False, stage="")
 
     asyncio.create_task(run())
-    return {"ok": True, "restart": restart, "preparing": prep}
+    return {"ok": True, "restart": restart, "preparing": prep, "placed": placed}
 
 
 @app.post("/api/lips/look")
@@ -2595,6 +2865,7 @@ def clip_settings(cfg):
     return {"map": ch.get("emotion_videos") or {}, "sleep": ch.get("sleep_video") or "",
             "fade_ms": int(ch.get("emotion_fade_ms", 50)), "hold_s": float(ch.get("emotion_hold_s", 3)),
             "sound": bool(ch.get("emotion_sound", False)), "volume": float(ch.get("emotion_volume", 0.6)),
+            "after_talk": bool(ch.get("emotion_after_talk", False)),
             "emotions": list(cfg["emotion"]["available"]), "intensities": list(cfg["emotion"].get("intensity", [])),
             "default": cfg["emotion"].get("default", "neutral")}
 
@@ -2640,6 +2911,7 @@ async def save_emotion_videos(body: dict):
     ch["emotion_hold_s"] = float(min(30, max(0, float(body.get("hold_s", 3)))))
     ch["emotion_sound"] = bool(body.get("sound", False))
     ch["emotion_volume"] = float(min(1, max(0, float(body.get("volume", 0.6)))))
+    ch["emotion_after_talk"] = bool(body.get("after_talk", False))
     emo = over.setdefault("emotion", {})
     emo["available"] = names
     emo["intensity"] = list(strengths)
@@ -2951,7 +3223,8 @@ async def import_into(src, body, folder_starter=False):
     if target is not None and target not in A.chars.ids():
         return JSONResponse({"error": "no such friend"}, 404)
     names = [f["name"] for f in A.chars.listing(A.char_id)]
-    whole = target is None and all(p_ in parts for p_ in have if p_ != "memories")
+    # "mouth" is part of "videos" (the idle video and its pack): a new friend with everything else is the whole friend
+    whole = target is None and all(p_ in parts for p_ in have if p_ not in ("memories", "mouth"))
     active = target is not None and target == A.char_id
     try:
         if active:                                     # their files are open while they're loaded: let go first

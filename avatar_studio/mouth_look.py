@@ -9,25 +9,26 @@ app (no OpenCV) imports this file only for the defaults.
 """
 import numpy as np
 
-# Defaults = starter Poppy's look, which worked best in testing (also on human faces about her size in the frame):
-# a marked mouth zone, a smaller mouth, a little less contrast and colour, full sharpening, a soft oval blend.
+# Defaults = the look tuned by hand for Sue (a realistic face; it carries over to cartoons): a narrow soft oval,
+# a slightly bigger mouth, a little brighter and more colourful, half sharpening. Not her placement: the blend's
+# offset and where the mouth sits inside it start at 0 for every new face.
 DEFAULT_LOOK = {
     "zone": None,            # mouth zone (fractions of the face box); None = automatic (a new friend's start)
     "auto_color": True,      # match MuseTalk's darker / redder face to the video (fitted per video)
-    "brightness": 0.0,       # LAB lightness offset, -40..40
-    "contrast": 0.8,         # 0.5..1.5, around the face's mean lightness
-    "saturation": 0.8,       # 0..2, colourfulness
-    "sharpen": 2.0,          # 0..2, unsharp mask (MuseTalk's mouth is soft)
+    "brightness": 10.0,      # LAB lightness offset, -40..40
+    "contrast": 0.79,        # 0.5..1.5, around the face's mean lightness
+    "saturation": 1.14,      # 0..2, colourfulness
+    "sharpen": 1.0,          # 0..2, unsharp mask (MuseTalk's mouth is soft)
     "opacity": 1.0,          # 0..1, how strongly the generated mouth replaces the video
     "area": "custom",        # "auto" = MuseTalk's mask, "custom" = the box below
-    "size_x": 0.60,          # full-strength width, fraction of the face width
+    "size_x": 0.36,          # full-strength width, fraction of the face width
     "size_y": 0.14,          # full-strength height, fraction of the face height
     "falloff_x": 0.12,       # fade to nothing over this much more (fraction of face width)
     "falloff_y": 0.10,       # ... and of face height
     "offset_x": 0.0,         # move the box (fraction of face width / height)
     "offset_y": 0.0,
     "roundness": 0.8,        # corners of the custom shape: 0 = box, 1 = oval
-    "mouth_size": 1.0,       # how big MuseTalk draws the mouth (changes the prepared crop: re-prepares); 1 = its own
+    "mouth_size": 1.1,       # how big MuseTalk draws the mouth (changes the prepared crop: re-prepares); 1 = its own
     "mouth_dx": 0.0,         # slide the generated mouth inside the blend: + right / - left (share of face width)
     "mouth_dy": 0.0,         # ... + up / - down (share of face height); the blend's edges stay where they are
     "keep_in_face": True,    # custom box never reaches outside the face outline

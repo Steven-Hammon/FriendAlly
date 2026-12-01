@@ -16,7 +16,7 @@
   <button id="win-close" title="Close FriendAlly (saves what you talked about first)">&#x2715;</button>
 </div>
 <header>
-  <a id="name" href="/settings#friends" title="Switch friend">…</a>
+  <a id="name" data-href="/settings#friends" role="link" tabindex="0" title="Switch friend">…</a>
   <div id="status"><span class="dot"></span><span id="status-text">waking up</span></div>
 </header>
 
@@ -41,7 +41,7 @@
   <button id="btn-mic" title="Mute / unmute microphone">🎙</button>
   <form id="type-form"><textarea id="type-input" rows="1" placeholder="…or type here" autocomplete="off"></textarea></form>
   <button id="btn-brain" title="Show what's going on inside">🧠</button>
-  <a id="btn-settings" href="/settings" title="Settings">⚙</a>
+  <a id="btn-settings" data-href="/settings" role="link" tabindex="0" title="Settings">⚙</a>
   <button id="btn-close" title="Close FriendAlly (saves what you talked about first)">⏻</button>
 </footer>
 <div id="closing" hidden><div class="nf-box"><h2>Shutting down FriendAlly…</h2>
@@ -58,7 +58,7 @@
 
 <div id="no-friend" hidden><div class="nf-box"><h2>No friend here yet</h2>
   <p>Add one in Settings: the starter friend, a friend someone shared with you, or your own.</p>
-  <a href="/settings" class="nf-go">Open Settings</a></div></div>
+  <a data-href="/settings" role="link" tabindex="0" class="nf-go">Open Settings</a></div></div>
 <div id="wake" hidden><button id="wake-btn">Click anywhere to wake me up</button></div>
 
 <script src="/static/app.js"></script>

@@ -1,0 +1,21 @@
+{
+ "zone": null,
+ "auto_color": true,
+ "brightness": 10,
+ "contrast": 0.79,
+ "saturation": 1.14,
+ "sharpen": 1,
+ "opacity": 1,
+ "area": "custom",
+ "size_x": 0.36,
+ "size_y": 0.14,
+ "falloff_x": 0.12,
+ "falloff_y": 0.1,
+ "offset_x": 0,
+ "offset_y": 0.03,
+ "roundness": 0.8,
+ "mouth_size": 1.1,
+ "mouth_dx": 0,
+ "mouth_dy": 0.01,
+ "keep_in_face": true
+}

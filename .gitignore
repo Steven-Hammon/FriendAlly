@@ -21,6 +21,7 @@ runtime_test/
 tts_bakeoff/
 Videos/
 starter/*.zip
+/Start FriendAlly Video Test.bat
 
 # MeYouTalk ships inside FriendAlly; its downloads don't (setup and the mouth-pack maker fetch them)
 MeYouTalk/models/

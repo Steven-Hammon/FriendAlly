@@ -1,5 +1,6 @@
 const $ = (s) => document.querySelector(s);
 let cfg = null;
+let charId = '';                 // the friend's folder name in characters\
 
 const get = (obj, path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), obj);
 function set(obj, path, v) {
@@ -21,6 +22,7 @@ async function load() {
   if (s.no_friend) { noFriend(s); return; }
   document.body.classList.remove('no-friend');
   cfg = s.config;
+  charId = s.character_id || '';
   if (s.version) $('#version').textContent = `v${s.version}`;
   if (!s.welcome_seen && !welcomed) {
     welcomed = true;
@@ -117,12 +119,15 @@ function showEngine() {
   document.querySelectorAll('.musetalk-only').forEach((el) => { el.hidden = meyou; });   // as soon as it's chosen
   document.querySelectorAll('.meyoutalk-only').forEach((el) => { el.hidden = !meyou; });
   if (meyou) $('#lip-full-warn').hidden = true;
-  const transitions = $('#lip-meyou-quality').querySelector('option[value="transitions"]');
-  transitions.disabled = meyou && e.using === 'meyoutalk' && !(e.qualities || []).includes('transitions');
+  for (const q of ['transitions', 'video']) {
+    $('#lip-meyou-quality').querySelector(`option[value="${q}"]`).disabled =
+      meyou && e.using === 'meyoutalk' && !(e.qualities || []).includes(q);
+  }
   let note = '';
   if (meyou && e.using === 'meyoutalk') {
+    const qs = e.qualities || ['standard'];
     note = `${friendName()} uses MeYouTalk with the mouth pack ${e.pack}` +
-      ((e.qualities || []).includes('transitions') ? ' (standard or transitions).' : ' (standard only: it has no in-between shapes).') +
+      (qs.length > 1 ? ` (${qs.join(', ')}).` : ' (standard only: it has no in-between shapes or mouth videos).') +
       (e.running_quality ? ` Running: ${e.running_quality}.` : '');
   } else if (meyou) note = e.wanted === 'meyoutalk' && e.note ? e.note : 'Press "Update lip-sync" to switch.';
   $('#lip-engine-note').textContent = note;
@@ -285,7 +290,7 @@ $('#clear-situation').onclick = async () => {
 
 $('#start-fresh').onclick = async () => {
   if (!confirm(`Forget ALL memories, the conversation history and the Current situation?\n\n` +
-               `${cfg.character.name} will meet you as if for the first time. (A backup is kept in runtime\\old_<date>.)`)) return;
+               `${cfg.character.name} will meet you as if for the first time. (A backup is kept in characters\\${charId || '<friend>'}\\data\\old_<date>.)`)) return;
   const r = await fetch('/api/start_fresh', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ confirm: 'START FRESH' }) });
   if (r.ok) { toast('Fresh start ✓'); load(); } else toast('Could not start fresh', 4000);
@@ -545,12 +550,15 @@ const LOOK_SLIDERS = {
   strength: [['opacity', 'Overlay strength', 0.01]],
   mouthmove: [['mouth_dx', 'Mouth left / right', 0.01], ['mouth_dy', 'Mouth up / down', 0.01]],
   motion: [['dissolve_frames', 'Dissolve: up to', 1], ['dissolve_ghost', 'Ghost on quick shapes', 0.05]],   // MeYouTalk
+  videomotion: [['video_fade_frames', 'Video fade frames', 1], ['blur_strength', 'Blur strength', 0.5],   // its video quality
+                ['blur_frame_cap', 'Blur up to', 1], ['blur_y', 'Blur from', 0.01], ['blur_feather', 'Blur edge', 0.01]],
 };
 const LOOK_GROUPS = {
   color: ['auto_color', 'brightness', 'contrast', 'saturation', 'sharpen'],
   blend: ['area', 'size_x', 'size_y', 'falloff_x', 'falloff_y', 'roundness', 'offset_x', 'offset_y', 'keep_in_face', 'opacity',
           'mouth_dx', 'mouth_dy'],
-  motion: ['dissolve_frames', 'dissolve_ghost'],
+  motion: ['dissolve_frames', 'dissolve_ghost', 'video_fade_frames', 'motion_blur', 'blur_strength', 'blur_frame_cap',
+           'blur_y', 'blur_feather'],
 };
 const ZONE_SLIDERS = [['left', 'Zone left'], ['right', 'Zone right'], ['top', 'Zone top'], ['bottom', 'Zone bottom']];
 const ZONE_START = { left: 0.28, right: 0.92, top: 0.63, bottom: 0.85 };  // Poppy's zone: a good start for most faces
@@ -621,6 +629,9 @@ function showLook() {
       if (look[k] == null) continue;                       // MeYouTalk's dissolve, while MuseTalk runs
       const v = Number(look[k]);
       $(`#look-v-${k}`).textContent = k === 'dissolve_frames' ? (v ? `${v} frame${v === 1 ? '' : 's'}` : 'hard cut')
+        : k === 'video_fade_frames' ? (v ? `${v} frame${v === 1 ? '' : 's'}` : 'off')
+        : k === 'blur_frame_cap' ? `${v}-frame movement${v === 1 ? '' : 's'}`
+        : k === 'blur_strength' ? (v ? v.toFixed(1) : 'none')
         : k === 'dissolve_ghost' ? `${Math.round(v * 100)}%`
         : k === 'brightness' ? (v > 0 ? '+' : '') + v.toFixed(0)
         : k.startsWith('offset') || k.startsWith('mouth_') ? (v > 0 ? '+' : '') + v.toFixed(2) : v.toFixed(2);
@@ -772,12 +783,23 @@ $('#lips-update').onclick = async () => {
     toast('Zone right must be past left, and bottom below top'); return;
   }
   const lips = { ...lipDraft(), offset_ms: Number($('#lip-offset').value) };
+  const borrow = $('#lip-engine').value === 'meyoutalk' && !$('#meyou-make').hidden && meyouBorrowing();
+  const place = meyouPlaceChanged() || borrow ? { corners: meyouCorners(), size: meyou.scale,     // MeYouTalk's dots
+    source: borrow ? $('#meyou-source').value : '' } : null;
+  if (place && !cornersOk(place.corners)) {
+    toast('Put the red dot on the left lip corner and the blue dot on the right one', 5000); return;
+  }
   $('#lips-update').disabled = true;
   try {
     const r = await fetch('/api/lips/update', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ lipsync: lips, look: lookInfo.video ? d : null }) });
+      body: JSON.stringify({ lipsync: lips, look: lookInfo.video ? d : null, meyou_place: place }) });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || 'Could not update the lip-sync');
+    if (j.placed && place) {
+      meyouSetSaved(place.corners, place.size);
+      $('#meyou-place-state').textContent = borrow ? 'Done ✓' : 'Moved ✓';
+      if (borrow) { $('#meyou-source').value = ''; setTimeout(loadMeyou, 1500); }
+    }
     cfg.lipsync = { ...(cfg.lipsync || {}), ...lips };
     if (lookInfo.video) lookSaved = structuredClone(d);
     lipsJob = { stage: j.restart ? 'restarting' : j.preparing ? 'preparing' : 'applying', pct: null };
@@ -854,6 +876,7 @@ async function loadEmotions() {
   $('#emo-fade').value = r.fade_ms;
   $('#emo-hold').value = r.hold_s;
   $('#emo-sound').checked = !!r.sound;
+  $('#emo-after').checked = !!r.after_talk;
   $('#emo-volume').value = r.volume ?? 0.6;
   if (cfg) {
     Object.assign(cfg.emotion, { available: r.emotions, intensity: emo.strengths, default: r.default });
@@ -922,7 +945,7 @@ function emotionBody() {
   emo.rows.forEach((r) => { if (r.name && r.file) map[r.strength ? `${r.strength} ${r.name}` : r.name] = r.file; });
   return { emotions: names, map, strengths: draftStrengths(), default: $('#emo-default').value.trim().toLowerCase(),
            sleep: emo.sleep, fade_ms: Number($('#emo-fade').value), hold_s: Number($('#emo-hold').value),
-           sound: $('#emo-sound').checked, volume: Number($('#emo-volume').value) };
+           sound: $('#emo-sound').checked, volume: Number($('#emo-volume').value), after_talk: $('#emo-after').checked };
 }
 function showEmotionsPending() {
   emo.pending = !!emo.saved && JSON.stringify(emotionBody()) !== emo.saved;
@@ -989,7 +1012,7 @@ $('#emo-add').onclick = () => {
 };
 $('#emo-sleep').onchange = (e) => { emo.sleep = e.target.value; showEmotionsPending(); };
 ['#emo-fade', '#emo-hold', '#emo-default'].forEach((s) => ($(s).oninput = showEmotionsPending));
-['#emo-sound', '#emo-volume'].forEach((s) => ($(s).onchange = showEmotionsPending));
+['#emo-sound', '#emo-volume', '#emo-after'].forEach((s) => ($(s).onchange = showEmotionsPending));
 // "angry or hateful" answers to "angry" and "hateful"; "Happy_3", "Happy(1)" are "happy".
 function emotionWords(name) { return name.toLowerCase().split(/,|\bor\b/).map((w) => w.trim()).filter(Boolean); }
 function videoKey(f) {
@@ -1211,7 +1234,8 @@ function uploadWithProgress(url, file) {
 const IMPORT_PARTS = [
   ['identity', 'Identity', 'identity text, photo, voice'],
   ['prompts', 'Prompts', 'steps, brain (which models), conversation style, memory settings (never the emotions)'],
-  ['videos', 'Emotions & videos', 'the videos, the emotions with their strengths and which video each shows, idle and sleeping videos, mouth looks'],
+  ['videos', 'Emotions & videos', 'the videos, the emotions with their strengths and which video each shows, idle and sleeping videos, mouth looks, mouth pack'],
+  ['mouth', 'Idle video & mouth', 'only the idle video, its mouth looks and the MeYouTalk mouth pack; emotion videos and emotions stay'],
   ['memories', 'Memories', 'memories, conversations, the Current situation, About the User (private: only from someone you trust)'],
 ];
 async function importDialog(info) {
@@ -1222,14 +1246,21 @@ async function importDialog(info) {
     friends.map((f) => `<option value="${escHtml(f.id)}">${escHtml(f.name)} (replace parts of them)</option>`).join('');
   $('#imp-parts').innerHTML = IMPORT_PARTS.filter(([k]) => parts[k]).map(([k, label, about]) =>
     `<label class="check"><input type="checkbox" class="imp-part" value="${k}"> <span><b>${label}</b>` +
-    `${k === 'videos' ? ` (${info.videos})` : ''}: ${about}</span></label>`).join('');
+    `${k === 'videos' ? ` (${info.videos})` : ''}${k === 'mouth' && info.pack ? ` (${info.pack === 'video' ? 'with mouth videos' : 'mouth pictures'})` : ''}: ${about}</span></label>`).join('');
   const name = info.name;
   const ticked = () => [...document.querySelectorAll('.imp-part')].filter((x) => x.checked).map((x) => x.value);
   const setDefaults = () => {
     const isNew = !$('#imp-target').value;
     document.querySelectorAll('.imp-part').forEach((x) => (x.checked = isNew && x.value !== 'memories'));
+    syncMouth();
+  };
+  // Emotions & videos already brings the idle video and the mouth pack: the two aren't ticked together
+  const syncMouth = () => {
+    const v = document.querySelector('.imp-part[value="videos"]'), m = document.querySelector('.imp-part[value="mouth"]');
+    if (v && m) { if (v.checked) m.checked = false; m.disabled = v.checked; }
   };
   const update = () => {
+    syncMouth();
     const tid = $('#imp-target').value, ps = ticked();
     const t = friends.find((f) => f.id === tid);
     const T = t ? t.name : '';
@@ -1245,6 +1276,7 @@ async function importDialog(info) {
       if (ps.includes('identity')) lines.push(`· Identity: ${T}'s identity text, photo and voice are replaced.`);
       if (ps.includes('prompts')) lines.push(`· Prompts: ${T}'s steps, conversation style and memory settings are replaced (and become ${T}'s defaults). ${T}'s emotions and videos stay as they are.`);
       if (ps.includes('videos')) lines.push(`· Emotions & videos: ${name}'s videos are added (the same file names replace ${T}'s), and ${T}'s whole emotion setup is replaced by ${name}'s: the emotions, their strengths and which video each shows; ${name}'s idle and sleeping videos are used.`);
+      if (ps.includes('mouth')) lines.push(`· Idle video & mouth: ${T} uses ${name}'s idle video with its mouth looks${info.pack ? ' and mouth pack' : ''}. ${T}'s emotion videos, emotions and memories stay as they are.`);
       if (ps.includes('memories')) lines.push(`· Memories: ${T}'s memories, conversations, Current situation and About the User are replaced — ${T} won't remember what they knew.`);
       lines.push(`A backup of ${T} is saved first (in the backups folder: import it to go back).`);
       if (t.active) lines.push(`${T} hangs up for a moment while this happens.`);
@@ -2157,12 +2189,69 @@ $('#voice-upload-use').onclick = async () => {
 
 // ---- MeYouTalk: the friend's mouth pack - the lip corners on the idle video's first frame (red left, blue right),
 // its size, "Move the mouth here" (re-place the pack, same shapes) and "Make a mouth pack" (the job) ----
-const meyou = { base: null, scale: 1, frame: null, status: null, poll: null, video: null };
-function meyouCorners() {                                  // the dots: base corners scaled around their midpoint
-  if (!meyou.base) return null;
-  const [[x1, y1], [x2, y2]] = meyou.base, mx = (x1 + x2) / 2, my = (y1 + y2) / 2, k = meyou.scale;
+const meyou = { base: null, scale: 1, frame: null, status: null, poll: null, video: null, saved: null };
+function scaleCorners(c, k) {                              // corners scaled by k around their midpoint
+  const [[x1, y1], [x2, y2]] = c, mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
   return [[mx + (x1 - mx) * k, my + (y1 - my) * k], [mx + (x2 - mx) * k, my + (y2 - my) * k]];
 }
+function meyouCorners() {                                  // the dots: base corners at the Mouth size
+  return meyou.base ? scaleCorners(meyou.base, meyou.scale) : null;
+}
+function meyouSetSaved(corners, size) {                    // where the pack is now: the dots start from it
+  meyou.scale = Number(size) || 1;
+  meyou.base = scaleCorners(corners, 1 / meyou.scale);
+  meyou.saved = { corners: structuredClone(corners), size: meyou.scale };
+  showMeyouSize();
+}
+function meyouPlaceChanged() {                             // the dots or Mouth size differ from the pack's placement
+  const c = meyouCorners();
+  if (!c || !meyou.saved || $('#meyou-make').hidden || $('#meyou-place-box').hidden) return false;
+  if (Math.abs(meyou.scale - meyou.saved.size) > 0.004) return true;
+  return c.some((p, i) => p.some((v, j) => Math.abs(v - meyou.saved.corners[i][j]) > 0.5));
+}
+// Which pack to put on this idle video: the one in use, their own (placed on another idle video), another
+// friend's (they get a copy) or one that comes with MeYouTalk
+function fillMeyouSources(s) {
+  const packs = s.packs || [], sel = $('#meyou-source');
+  const keep = sel.value;
+  sel.innerHTML = packs.map((p) => `<option value="${p.id}">${escHtml(p.name)} (${p.kind === 'video' ? 'mouth videos' : 'mouth pictures'})` +
+    `${p.current ? ': in use' : p.own && s.other_video ? ': placed on another idle video' : ''}</option>`).join('');
+  const pick = packs.find((p) => p.id === keep) || packs.find((p) => p.videos) || packs.find((p) => p.current) ||
+    packs.find((p) => p.own) || packs[0];
+  if (pick) sel.value = pick.id;
+  $('#meyou-source-box').hidden = !packs.length || (packs.length === 1 && packs[0].current);
+  showMeyouSource();
+}
+function meyouPicked() { return ((meyou.status || {}).packs || []).find((p) => p.id === $('#meyou-source').value); }
+function meyouBorrowing() {                                // a pack that isn't placed on this idle video yet
+  const p = meyouPicked();
+  return !$('#meyou-source-box').hidden && !!p && !p.current;
+}
+function showMeyouSource() {
+  const p = meyouPicked(), borrow = meyouBorrowing(), n = $('#meyou-source-note');
+  $('#meyou-place').textContent = !borrow ? 'Move the mouth here' : p.videos ? 'Make the pack from these videos'
+    : 'Use this mouth pack here';
+  n.hidden = !borrow;
+  if (!borrow) return;
+  if (p.videos) {                                          // their own mouth videos, not a pack yet
+    const miss = p.videos.missing || [];
+    n.textContent = `Makes ${friendName()}'s mouth pack from the videos in ${(meyou.status || {}).videos_folder || 'their MeYouTalk Video folder'}: ` +
+      'the mouth shapes come from the videos too, so it takes under a minute and needs no download. Put the dots on the ' +
+      'lip corners and press "Make the pack from these videos". The videos then move into the pack' +
+      ((meyou.status || {}).own_pack ? `, and ${friendName()}'s earlier pack is kept (lipsync-library.old-…).` : '.') +
+      (miss.length ? ` ⚠ Missing ${miss.length}: ${miss.slice(0, 8).join(', ')}${miss.length > 8 ? '…' : ''} ` +
+        '(another video stands in for each; name them exactly like the list in the User Guide).' : '');
+    return;
+  }
+  n.textContent = p.own
+    ? `This mouth pack was placed on another of ${friendName()}'s idle videos. Put the dots on the lip corners in this ` +
+      'one and press "Use this mouth pack here" (or Update lip-sync). Its place on the other video is kept, for switching back.'
+    : `${friendName()} gets a copy of ${p.id.startsWith('engine:') ? `MeYouTalk's ${p.owner}` : `${p.owner}'s`} mouth shapes${p.kind === 'video' ? ' and mouth videos' : ''}. ` +
+      'They look best on a similar face; the blend settings decide how much of the face around the mouth is theirs. ' +
+      `Put the dots on the lip corners and press "Use this mouth pack here". ` +
+      (s => s ? `${friendName()}'s own pack is kept in their folder (lipsync-library.old-…).` : '')((meyou.status || {}).own_pack);
+}
+$('#meyou-source').addEventListener('change', () => { showMeyouSource(); showLipPending(); });
 function showMeyouSize() { $('#meyou-size').value = meyou.scale; $('#meyou-size-v').textContent = `${meyou.scale.toFixed(2)}x`; }
 async function loadMeyou() {
   const box = $('#meyou-make');
@@ -2173,8 +2262,10 @@ async function loadMeyou() {
   box.hidden = !s.engine || !s.video;
   if (box.hidden) return;
   const hasPack = !!s.pack;
-  $('#meyou-title').textContent = `${friendName()}'s mouth pack` + (hasPack ? `: ${s.pack}` : ' (none yet)');
-  $('#meyou-place-box').hidden = !hasPack;
+  $('#meyou-title').textContent = `${friendName()}'s mouth pack` +
+    (hasPack ? `: ${s.pack}` : s.other_video ? ' (placed on another idle video)' : ' (none yet)');
+  fillMeyouSources(s);
+  $('#meyou-place-box').hidden = !hasPack && !(s.packs || []).length;
   $('#meyou-make-title').textContent = hasPack ? 'Make a new mouth pack' : 'Make a mouth pack';
   $('#meyou-make-box').open = !hasPack || (s.job && s.job.running);
   $('#meyou-licence').hidden = s.model_ready;
@@ -2184,16 +2275,23 @@ async function loadMeyou() {
   if (s.job.running) followMeyou();
   if (meyou.video !== s.video || !meyou.base) {             // a new video (or first look): start from the pack
     meyou.video = s.video;
-    meyou.base = s.corners ? structuredClone(s.corners) : null;
-    meyou.scale = 1;
-    showMeyouSize();
+    if (s.corners) meyouSetSaved(s.corners, s.size);
+    else if (s.other_corners) {                             // the same face on a new idle video, usually
+      meyou.scale = Number(s.other_size) || 1;
+      meyou.base = scaleCorners(s.other_corners, 1 / meyou.scale);
+      meyou.saved = null;
+      showMeyouSize();
+    } else { meyou.base = null; meyou.saved = null; meyou.scale = 1; showMeyouSize(); }
     $('#meyou-frame').src = `/api/meyou/frame?t=${Date.now()}`;
   }
 }
 $('#meyou-frame').onload = async () => {
   const img = $('#meyou-frame');
   meyou.frame = [img.naturalWidth, img.naturalHeight];
-  if (meyou.base) {
+  if (meyou.base && !meyou.saved) {
+    $('#meyou-detect-state').textContent = 'The dots start where the mouth was on the other idle video: check they sit ' +
+      'on the lip corners in this one, and drag them if not.';
+  } else if (meyou.base) {
     $('#meyou-detect-state').textContent = 'The dots show where the mouth pack is now. Move them (or the size) and ' +
       'press "Move the mouth here" to change it.';
   } else {                                                  // no pack: a first guess, then the detector
@@ -2237,9 +2335,7 @@ document.querySelectorAll('.meyou-dot').forEach((dot) => {
       const x = Math.min(Math.max(e.clientX - r.left, 0), r.width), y = Math.min(Math.max(e.clientY - r.top, 0), r.height);
       const corners = meyouCorners();
       corners[Number(dot.dataset.i)] = [x * meyou.frame[0] / r.width, y * meyou.frame[1] / r.height];
-      meyou.base = corners;                                // the dragged corners are the new base, at this size
-      meyou.scale = 1;
-      showMeyouSize();
+      meyou.base = scaleCorners(corners, 1 / meyou.scale); // the dots stay where dragged; the Mouth size stays too
       placeDots();
     };
     dot.onpointerup = () => { dot.onpointermove = null; };
@@ -2250,20 +2346,37 @@ $('#meyou-place').onclick = async () => {
   const corners = meyouCorners();
   if (!cornersOk(corners)) { toast('Put the red dot on the left lip corner and the blue dot on the right one', 5000); return; }
   $('#meyou-place').disabled = true;
-  $('#meyou-place-state').textContent = 'Moving the mouth…';
+  const borrow = meyouBorrowing(), fromVideos = borrow && !!(meyouPicked() || {}).videos;
+  $('#meyou-place-state').textContent = fromVideos ? 'Making the mouth pack from the videos (under a minute)…' : 'Moving the mouth…';
   try {
     const res = await fetch('/api/meyou/place', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ corners }) });
+      body: JSON.stringify({ corners, size: meyou.scale, source: borrow ? $('#meyou-source').value : '' }) });
     const j = await res.json();
     if (!res.ok) throw new Error(j.error || 'it did not work');
-    meyou.base = j.corners || corners;
-    meyou.scale = 1;
-    showMeyouSize();
+    meyouSetSaved(j.corners || corners, j.size ?? meyou.scale);
     placeDots();
-    $('#meyou-place-state').textContent = 'Moved ✓ (the lips reload with it)';
+    $('#meyou-place-state').textContent = borrow ? 'Done ✓ (the lips restart with it)' : 'Moved ✓ (the lips reload with it)';
+    if (borrow) { $('#meyou-source').value = ''; loadMeyou(); }
     setTimeout(loadLook, 4000);
   } catch (e) { $('#meyou-place-state').textContent = `It didn't work: ${e.message}`; }
   $('#meyou-place').disabled = false;
+};
+$('#meyou-face').onclick = async () => {
+  const corners = meyouCorners();
+  if (!cornersOk(corners)) { toast('Put the red dot on the left lip corner and the blue dot on the right one', 5000); return; }
+  try {
+    const res = await fetch('/api/meyou/face', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ corners }) });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error || 'it did not work');
+    toast(`Saved ${j.file}${j.scale > 1.6 ? ' (enlarged a lot: a sharper idle video gives a better start)' : ''}`, 8000);
+  } catch (e) { toast(`Couldn't save the face: ${e.message}`, 5000); }
+};
+$('#meyou-videos-open').onclick = async () => {
+  try {
+    const j = await (await fetch('/api/meyou/videos/open', { method: 'POST' })).json();
+    toast(`Put the 37 mouth videos in ${j.folder || 'their MeYouTalk Video folder'}, then reopen Settings`, 7000);
+  } catch (e) { toast('Could not open the folder', 4000); }
 };
 $('#meyou-agree').addEventListener('change', (e) => {
   if (e.target.checked) licenceReminder($('#meyou-model').value === 'best' ? ['Qwen/Qwen-Image-2.1']
@@ -2289,7 +2402,7 @@ $('#meyou-go').onclick = async () => {
       'Free up some space first.' : ''),
     [{ label: 'Make it', value: true, primary: true }, { label: 'Cancel', value: false }]))) return;
   const res = await fetch('/api/meyou/make', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ corners, style: $('#meyou-style').value, subject: $('#meyou-subject').value, model,
+    body: JSON.stringify({ corners, size: meyou.scale, style: $('#meyou-style').value, subject: $('#meyou-subject').value, model,
                            transitions: $('#meyou-transitions').checked, licence_agreed: $('#meyou-agree').checked }) });
   const j = await res.json();
   if (!res.ok) { toast(j.error || 'Could not start', 5000); return; }
@@ -2316,3 +2429,66 @@ async function followMeyou() {
   }
 }
 $('#lip-engine').addEventListener('change', loadMeyou);
+
+// ---- Contents (header): every section and the parts inside it; a click opens that part (and the boxes it sits in)
+// and scrolls to it. Built each time it opens, so parts hidden right now (the other engine's) aren't listed. ----
+function tocText(el) {                                     // a heading's own words (not its <small> note or buttons)
+  return [...el.childNodes].filter((n) => n.nodeType === 3 || (n.nodeType === 1 && !/^(SMALL|BUTTON)$/.test(n.tagName)))
+    .map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim();
+}
+function tocShown(el) { return !el.closest('[hidden]'); }
+function buildToc() {
+  const items = [];
+  document.querySelectorAll('#f > section').forEach((sec) => {
+    const h2 = sec.querySelector('h2');
+    if (!h2 || !tocShown(sec)) return;
+    items.push({ el: sec, text: tocText(h2), level: 0 });
+    sec.querySelectorAll('h3.sub, #meyou-title, details > summary').forEach((x) => {
+      const el = x.tagName === 'SUMMARY' ? x.parentElement : x.id === 'meyou-title' ? $('#meyou-make') : x;
+      let depth = 1, d = el.parentElement.closest('details');
+      while (d && sec.contains(d)) { depth += 1; d = d.parentElement.closest('details'); }
+      if (tocShown(el)) items.push({ el, text: x.id === 'meyou-title' ? 'Mouth pack (MeYouTalk)' : tocText(x), level: Math.min(depth, 2) });
+    });
+  });
+  const nav = $('#toc');
+  nav.innerHTML = '';
+  items.forEach((it) => {
+    const a = document.createElement('a');
+    a.href = '#';
+    a.className = `l${it.level}`;
+    a.textContent = it.text;
+    a.onclick = (e) => { e.preventDefault(); tocGo(it.el); };
+    nav.appendChild(a);
+  });
+}
+function tocGo(el) {
+  for (let d = el; d; d = d.parentElement && d.parentElement.closest('details')) if (d.tagName === 'DETAILS') d.open = true;
+  $('#toc').hidden = true;
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  el.classList.remove('toc-flash');
+  void el.offsetWidth;
+  el.classList.add('toc-flash');
+}
+$('#toc-btn').onclick = (e) => {
+  e.stopPropagation();
+  const nav = $('#toc');
+  if (nav.hidden) buildToc();
+  nav.hidden = !nav.hidden;
+};
+document.addEventListener('click', (e) => { if (!e.target.closest('#toc')) $('#toc').hidden = true; });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#toc').hidden = true; });
+
+// Boxes you open stay open the next time Settings opens (this computer only)
+(() => {
+  const all = [...document.querySelectorAll('#f details')];
+  const key = (d) => d.id || `details-${all.indexOf(d)}`;
+  let open = [];
+  try { open = JSON.parse(localStorage.getItem('fa-open-boxes') || '[]'); } catch (e) { open = []; }
+  all.forEach((d) => { if (d.id !== 'meyou-make-box' && open.includes(key(d))) d.open = true; });
+  all.forEach((d) => d.addEventListener('toggle', () => {
+    const now = new Set(open);
+    if (d.open) now.add(key(d)); else now.delete(key(d));
+    open = [...now];
+    try { localStorage.setItem('fa-open-boxes', JSON.stringify(open)); } catch (e) { /* private window */ }
+  }));
+})();

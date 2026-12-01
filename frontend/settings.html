@@ -11,6 +11,8 @@
 <header>
   <a href="/" class="back">← Back</a>
   <h1>Settings <small id="version"></small></h1>
+  <button type="button" id="toc-btn" title="Jump straight to a part of Settings (it opens ready to edit)">Contents ▾</button>
+  <nav id="toc" hidden aria-label="Contents"></nav>
   <span id="lips-state" class="lips-state" title="Lip-sync status"></span>
   <button id="save" class="primary">Save</button>
 </header>
@@ -203,7 +205,7 @@
     <label>Sleep model (memory making) <select data-k="sleep.model" class="models"></select></label>
     <div class="grid">
       <label>Max sentences <span class="tip" tabindex="0" title="The most sentences in one reply. Lower = short, snappy replies. Higher = longer answers, and a longer wait until they finish talking. 4 is a good middle.">ⓘ</span> <input type="number" min="1" max="6" data-k="conversation.maximum_sentences" data-type="number"></label>
-      <label>Max reply tokens <span class="tip" tabindex="0" title="A safety limit on how long a reply can get, counted in tokens (a token is about 3/4 of a word). Too low cuts replies off in the middle of a sentence; 150 is plenty for 4 sentences. Max sentences is the limit you'll notice.">ⓘ</span> <input type="number" min="10" max="400" data-k="conversation.max_reply_tokens" data-type="number"></label>
+      <label>Max reply tokens <span class="tip" tabindex="0" title="A safety limit on how long a reply can get, counted in tokens (a token is about 3/4 of a word). Too low cuts replies short: a sentence it stops in the middle of isn't said. 150 is plenty for 4 sentences. Max sentences is the limit you'll notice.">ⓘ</span> <input type="number" min="10" max="400" data-k="conversation.max_reply_tokens" data-type="number"></label>
       <label>Temperature <span class="tip" tabindex="0" title="How adventurous their wording is. Higher (1.0-1.2) = more creative and surprising, but more likely to make things up or wander off topic. Lower (0.3-0.6) = calmer and more predictable, but they can repeat themselves. 0.8 is a good middle.">ⓘ</span> <input type="number" step="0.05" min="0" max="2" data-k="llm.temperature" data-type="number"></label>
       <label>Memory window (lines) <span class="tip" tabindex="0" title="How many recent lines of conversation (yours and theirs) are kept word for word. When the window is full, the oldest lines leave it and are turned into memories. Higher = more of today kept exactly as said. Lower = turned into memories sooner. 80 is a good middle.">ⓘ</span> <input type="number" min="10" max="200" data-k="conversation.recent_turns" data-type="number"></label>
       <label>Lines leaving at once <span class="tip" tabindex="0" title="How many of the oldest lines leave the memory window together to be turned into memories. Nothing leaves until there are this many, so the memory model sees a whole exchange, not half of one. More = better understood memories, made less often. Fewer = made sooner but with less to go on. 6 is a good middle. (Closing FriendAlly still saves everything.) Prompts &gt; Memories can also show a few earlier lines, only to understand these.">ⓘ</span> <input type="number" min="1" max="40" data-k="conversation.leave_lines" data-type="number"></label>
@@ -265,6 +267,7 @@
     <label id="lip-meyou-box">MeYouTalk quality <select id="lip-meyou-quality">
       <option value="standard">Standard (13 mouth shapes)</option>
       <option value="transitions">Transitions (23 shapes: in-between shapes for smoother changes, if the pack has them)</option>
+      <option value="video">Video (mouth-transition videos: moving lips and jaw, if the pack has its MeYouTalk Video folder)</option>
     </select></label>
     <p class="hint" id="lip-engine-note"></p>
     <div id="meyou-make" class="meyou-make" hidden>
@@ -273,6 +276,13 @@
         once from the first frame of their idle video. Put the <b style="color:#c0392b">red dot</b> on the left corner
         of the lips and the <b style="color:#1e5bd8">blue dot</b> on the right corner; <b>Mouth size</b> makes the
         mouth bigger or smaller around them.</p>
+      <p class="hint">Making your own mouth videos (see the User Guide)? With the dots on the lip corners,
+        <button type="button" class="small" id="meyou-face">Save their face for mouth videos</button> saves the
+        idle video's face framed like the supplied mouth videos (512 x 512), to make them from. When the 37 videos
+        are made, <button type="button" class="small" id="meyou-videos-open">Open their MeYouTalk Video
+        folder</button>, put them in it, then choose <i>Their own mouth videos</i> in <b>Mouth pack to use</b>.</p>
+      <label id="meyou-source-box" hidden>Mouth pack to use <select id="meyou-source"></select></label>
+      <p class="hint warn" id="meyou-source-note" hidden></p>
       <div class="meyou-frame-box" id="meyou-frame-box">
         <img id="meyou-frame" alt="The idle video's first frame">
         <span class="meyou-dot left" data-i="0" title="Red dot: the left corner of the lips"></span>
@@ -285,7 +295,7 @@
         <div class="idle-buttons"><button type="button" id="meyou-place" class="primary">Move the mouth here</button>
           <span class="hint" id="meyou-place-state"></span></div>
         <p class="hint">Moves the mouth to the dots, at this size, in a few seconds (the mouth shapes stay the same).
-          The previous position is kept as a backup.</p>
+          The previous position is kept as a backup. <b>Update lip-sync</b> moves it too if the dots or size changed.</p>
       </div>
       <details class="sub-box" id="meyou-make-box">
         <summary id="meyou-make-title">Make a mouth pack</summary>
@@ -330,7 +340,7 @@
       <option value="full">Full quality (sharper; about 4.6 GB; for 20 GB+ cards like the RTX 4090)</option>
     </select></label>
     <label class="musetalk-only">Mouth frames per second <select id="lip-fps">
-      <option value="0">Same as the video (smoothest)</option>
+      <option value="0">Same as the video (smoothest; steps down to 20 or 15 if the card can't keep up)</option>
       <option value="20">20</option>
       <option value="15">15 (leaves time for Full quality)</option>
     </select></label>
@@ -414,12 +424,23 @@
           <div class="idle-buttons"><button type="button" id="blend-default">Default blend settings</button></div>
         </details>
         <details class="sub-box" id="look-motion-box" hidden>
-          <summary>Mouth movement (dissolve)</summary>
+          <summary>Mouth movement</summary>
+          <h4 class="look-sub">Standard and Transitions quality</h4>
           <p class="hint">How one mouth shape fades into the next. Each new shape fades in over its own length, up to
             this many frames: long shapes glide, quick ones stay crisp. 0 = hard cuts. <b>Ghost</b> is how much of the
             previous mouth still shows at the end of the fade: a little smooths quick shapes, a lot looks blurry. You
             see it when your friend talks (the preview holds one shape).</p>
           <div class="look-sliders" data-group="motion"></div>
+          <h4 class="look-sub">Video quality</h4>
+          <p class="hint">Each sound is reached by playing its video backwards and left by playing one forwards; where
+            two sounds meet (on their way to and from the neutral shapes) they crossfade over up to <b>Video fade
+            frames</b> (0 = off). The sound shape itself is never faded. <b>Motion blur</b> smears the lower lip and
+            jaw up and down on very quick movements: <b>Blur strength</b> is the most it gets (a one-frame movement),
+            <b>Blur up to</b> how short a movement must be to get any, <b>Blur from</b> where the blur starts (0 =
+            top of the mouth area, 1 = bottom; around the lower lip is best) and <b>Blur edge</b> how softly it
+            starts. You see these when your friend talks (the preview holds one shape).</p>
+          <label class="check"><input type="checkbox" data-look="motion_blur"> Motion blur</label>
+          <div class="look-sliders" data-group="videomotion"></div>
           <div class="idle-buttons"><button type="button" id="motion-default">Default movement settings</button></div>
         </details>
       </div>
@@ -445,8 +466,9 @@
 
   <section>
     <h2>Emotions <small>(this friend)</small></h2>
-    <p class="hint">The emotions your friend can feel. Link a video and they show it as body language while you are talking.
-      They always go back to the idle video to think and to talk, so their lips can move. No video = idle video.
+    <p class="hint">The emotions your friend can feel. Link a video and they show it as body language while you are talking
+      (and, if ticked below, once after they talk). They always go back to the idle video to think and to talk, so
+      their lips can move. No video = idle video.
       Nothing changes until you press <b>Update emotions</b>: it saves everything in this section together and
       shows it again as saved.</p>
     <div class="grid">
@@ -474,10 +496,15 @@
       <label>Crossfade between videos (ms) <input type="number" id="emo-fade" min="0" max="2000" step="10"></label>
       <label>Hold each expression at least (seconds) <input type="number" id="emo-hold" min="0" max="30" step="0.5"></label>
     </div>
+    <label class="check"><input type="checkbox" id="emo-after"> After talking, show how they feel: their emotion's
+      video plays once, then back to the idle video</label>
+    <p class="hint">E.g. "I'm so excited about our walk!" then the Excited video, then idle. Talking or typing to them
+      while it plays switches to what they feel now, as usual.</p>
     <label class="check"><input type="checkbox" id="emo-sound"> Play the emotion videos' sound (breathing, sighs,
-      giggles) while you talk to them</label>
+      giggles) while you talk to them, and after they talk</label>
     <label>Their volume <input type="range" id="emo-volume" min="0" max="1" step="0.05"></label>
-    <p class="hint">Only the emotion videos, and only while you're talking (they never play over your friend's voice).
+    <p class="hint">Only the emotion videos: while you're talking, and when one plays once after your friend talks
+      (they never play over your friend's voice).
       Keep it soft: loud clip sounds can reach the microphone. The idle and sleeping videos stay silent.</p>
     <label>Import a folder of emotion videos. Name each video after its emotion, e.g. Videos\Poppy\Happy.mp4,
       Angry.mp4 ("Angry" finds "angry or hateful"; a video with no matching emotion becomes a new emotion named after
